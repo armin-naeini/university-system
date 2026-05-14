@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}ویرایش کاربر{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>ویرایش کاربر</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نام</label>
+                        <input type="text" name="first_name" class="form-control" 
+                               value="{{ edit_user.first_name }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نام خانوادگی</label>
+                        <input type="text" name="last_name" class="form-control" 
+                               value="{{ edit_user.last_name }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">نوع کاربر</label>
+                        <input type="text" class="form-control" 
+                               value="{{ edit_user.get_user_type_display }}" disabled>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" name="is_active" class="form-check-input" 
+                                   id="activeSwitch" {% if edit_user.is_active %}checked{% endif %}>
+                            <label class="form-check-label" for="activeSwitch">کاربر فعال</label>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-2"></i>ذخیره تغییرات
+                        </button>
+                        <a href="{% url 'admin_panel:manage_users' %}" class="btn btn-secondary">
+                            انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

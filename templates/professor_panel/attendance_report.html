@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}گزارش حضور و غیاب - {{ offering.course.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4><i class="fas fa-chart-bar me-2"></i>گزارش کامل حضور و غیاب</h4>
+        <h6 class="text-muted">{{ offering.course.title }}</h6>
+    </div>
+    <a href="{% url 'professor_panel:attendance' offering.pk %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+<!-- خلاصه -->
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>خلاصه گزارش</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>شماره دانشجویی</th>
+                        <th>نام</th>
+                        <th>کل جلسات</th>
+                        <th>حاضر</th>
+                        <th>غایب</th>
+                        <th>تأخیر</th>
+                        <th>درصد حضور</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.student.student_id }}</td>
+                        <td>{{ item.student.user.get_full_name }}</td>
+                        <td>{{ item.total_sessions }}</td>
+                        <td>{{ item.total_sessions|add:"-"|add:item.absent_count|add:"-"|add:item.late_count }}</td>
+                        <td class="text-danger">{{ item.absent_count }}</td>
+                        <td class="text-warning">{{ item.late_count }}</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {% if item.attendance_percentage >= 80 %}bg-success{% elif item.attendance_percentage >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                     style="width: {{ item.attendance_percentage }}%">
+                                    {{ item.attendance_percentage }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if item.absent_count >= 3 %}
+                                <span class="badge bg-danger">اخطار</span>
+                            {% else %}
+                                <span class="badge bg-success">عادی</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- جدول کامل -->
+{% if attendance_table %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="fas fa-table me-2"></i>جدول کامل حضور و غیاب</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>دانشجو</th>
+                        {% for date in attendance_dates %}
+                            <th>{{ date|date:"m/d" }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in attendance_table %}
+                    <tr>
+                        <td class="text-start">{{ row.student.user.get_full_name }}</td>
+                        {% for status in row.records %}
+                            <td>
+                                {% if status == 'present' %}
+                                    <span class="text-success">✅</span>
+                                {% elif status == 'absent' %}
+                                    <span class="text-danger">❌</span>
+                                {% elif status == 'late' %}
+                                    <span class="text-warning">⏰</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

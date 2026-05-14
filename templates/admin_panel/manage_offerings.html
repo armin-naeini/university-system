@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}مدیریت ارائه‌ها{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-tasks me-2"></i>مدیریت ارائه دروس</h4>
+    <a href="{% url 'admin_panel:add_offering' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>ایجاد ارائه جدید
+    </a>
+</div>
+
+<!-- انتخاب ترم -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="col-md-6">
+                <select name="term_id" class="form-select" onchange="this.form.submit()">
+                    {% for term in terms %}
+                        <option value="{{ term.pk }}" 
+                                {% if selected_term and selected_term.pk == term.pk %}selected{% endif %}>
+                            {{ term }} {% if term.is_active %}(فعال){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول ارائه‌ها -->
+<div class="card">
+    <div class="card-body">
+        {% if offerings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>کد درس</th>
+                            <th>نام درس</th>
+                            <th>استاد</th>
+                            <th>ظرفیت</th>
+                            <th>ثبت‌نامی</th>
+                            <th>گروه‌ها</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for offering in offerings %}
+                        <tr>
+                            <td>{{ offering.course.course_code }}</td>
+                            <td>{{ offering.course.title }}</td>
+                            <td>{{ offering.professor.user.get_full_name }}</td>
+                            <td>{{ offering.capacity }}</td>
+                            <td>
+                                <span class="badge {% if offering.enrollment_count >= offering.capacity %}bg-danger{% else %}bg-success{% endif %}">
+                                    {{ offering.enrollment_count }}
+                                </span>
+                            </td>
+                            <td>
+                                {% with groups=offering.class_groups.all %}
+                                    {% for group in groups %}
+                                        <span class="badge bg-info me-1">گروه {{ group.section_number }}</span>
+                                    {% empty %}
+                                        <span class="text-danger">تعریف نشده</span>
+                                    {% endfor %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_panel:manage_class_groups' offering.pk %}" 
+                                   class="btn btn-info btn-sm">
+                                    <i class="fas fa-clock me-1"></i>مدیریت کلاس‌ها
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
+                <h5>هیچ ارائه‌ای برای این ترم ثبت نشده است</h5>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}ورود مدیر{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white text-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>ورود مدیر سیستم
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">نام کاربری</label>
+                        <input type="text" name="username" class="form-control" 
+                               placeholder="نام کاربری" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">رمز عبور</label>
+                        <input type="password" name="password" class="form-control" 
+                               placeholder="رمز عبور" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>ورود به پنل مدیریت
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{% url 'home' %}" class="text-muted">بازگشت به صفحه اصلی</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

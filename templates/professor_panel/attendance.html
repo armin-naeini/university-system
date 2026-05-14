@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}حضور و غیاب - {{ offering.course.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4><i class="fas fa-clipboard-check me-2"></i>ثبت حضور و غیاب</h4>
+        <h6 class="text-muted">{{ offering.course.title }} ({{ offering.course.course_code }})</h6>
+    </div>
+    <div>
+        <a href="{% url 'professor_panel:attendance_report' offering.pk %}" class="btn btn-info">
+            <i class="fas fa-chart-bar me-2"></i>گزارش کامل
+        </a>
+        <a href="{% url 'professor_panel:class_roster' offering.pk %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right me-2"></i>بازگشت
+        </a>
+    </div>
+</div>
+
+<!-- فرم ثبت حضور و غیاب جدید -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>ثبت حضور و غیاب جدید</h6>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">تاریخ جلسه:</label>
+                    <input type="date" name="date" class="form-control" 
+                           value="{{ today|date:'Y-m-d' }}" required>
+                </div>
+                <div class="col-md-8">
+                    <div class="btn-group mt-4">
+                        <button type="button" class="btn btn-success btn-sm" onclick="markAll('present')">
+                            همه حاضر
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="markAll('absent')">
+                            همه غایب
+                        </button>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="markAll('late')">
+                            همه تأخیر
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            {% if enrollments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ردیف</th>
+                                <th>شماره دانشجویی</th>
+                                <th>نام و نام خانوادگی</th>
+                                <th>گروه</th>
+                                <th>وضعیت</th>
+                                <th>آخرین وضعیت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in enrollments %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ enrollment.student.student_id }}</td>
+                                <td>{{ enrollment.student.user.get_full_name }}</td>
+                                <td>{{ enrollment.class_group.section_number }}</td>
+                                <td>
+                                    <select name="attendance_{{ enrollment.pk }}" class="form-select form-select-sm attendance-select">
+                                        <option value="present" {% if last_attendance|get_item:enrollment.pk == 'present' %}selected{% endif %}>
+                                            ✅ حاضر
+                                        </option>
+                                        <option value="absent" {% if last_attendance|get_item:enrollment.pk == 'absent' %}selected{% endif %}>
+                                            ❌ غایب
+                                        </option>
+                                        <option value="late" {% if last_attendance|get_item:enrollment.pk == 'late' %}selected{% endif %}>
+                                            ⏰ تأخیر
+                                        </option>
+                                    </select>
+                                </td>
+                                <td>
+                                    {% if last_attendance|get_item:enrollment.pk %}
+                                        {% with last_attendance|get_item:enrollment.pk as status %}
+                                            <span class="badge {% if status == 'present' %}bg-success{% elif status == 'absent' %}bg-danger{% else %}bg-warning{% endif %}">
+                                                {{ status }}
+                                            </span>
+                                        {% endwith %}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save me-2"></i>ذخیره حضور و غیاب
+                    </button>
+                </div>
+            {% else %}
+                <div class="text-center py-3 text-muted">
+                    <h5>هیچ دانشجویی ثبت‌نام نکرده است</h5>
+                </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- جلسات قبلی -->
+{% if attendance_dates %}
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0"><i class="fas fa-history me-2"></i>جلسات قبلی</h6>
+    </div>
+    <div class="card-body">
+        <div class="list-group">
+            {% for date in attendance_dates|slice:":5" %}
+                <div class="list-group-item">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    {{ date|date:"Y/m/d" }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markAll(status) {
+    document.querySelectorAll('.attendance-select').forEach(select => {
+        select.value = status;
+    });
+}
+</script>
+{% endblock %}

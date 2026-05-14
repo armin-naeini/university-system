@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}ویرایش درس - {{ edit_course.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>ویرایش درس: {{ edit_course.title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">کد درس</label>
+                            <input type="text" class="form-control" value="{{ edit_course.course_code }}" disabled>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">نام درس <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" 
+                                   value="{{ edit_course.title }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label">تعداد واحد</label>
+                            <select name="credits" class="form-select" required>
+                                {% for i in "1,2,3,4"|split:"," %}
+                                    <option value="{{ i }}" {% if edit_course.credits == i|floatformat:0 %}selected{% endif %}>{{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">گروه آموزشی</label>
+                            <select name="department" class="form-select" required>
+                                {% for dept in departments %}
+                                    <option value="{{ dept.pk }}" {% if edit_course.department.pk == dept.pk %}selected{% endif %}>
+                                        {{ dept.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">نوع درس</label>
+                            <select name="course_type" class="form-select">
+                                <option value="required" {% if edit_course.course_type == 'required' %}selected{% endif %}>الزامی</option>
+                                <option value="elective" {% if edit_course.course_type == 'elective' %}selected{% endif %}>اختیاری</option>
+                                <option value="general" {% if edit_course.course_type == 'general' %}selected{% endif %}>عمومی</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">پیش‌نیاز</label>
+                            <select name="prerequisite" class="form-select">
+                                <option value="">ندارد</option>
+                                {% for c in courses %}
+                                    <option value="{{ c.pk }}" {% if edit_course.prerequisite.pk == c.pk %}selected{% endif %}>
+                                        {{ c.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">هم‌نیازها</label>
+                            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                                {% for c in courses %}
+                                    <div class="form-check">
+                                        <input type="checkbox" name="corequisites" value="{{ c.pk }}" 
+                                               class="form-check-input" id="edit_coreq_{{ c.pk }}"
+                                               {% if c in edit_course.corequisites.all %}checked{% endif %}>
+                                        <label class="form-check-label" for="edit_coreq_{{ c.pk }}">
+                                            {{ c.title }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">رشته‌های مجاز</label>
+                            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+                                {% for major in majors %}
+                                    <div class="form-check">
+                                        <input type="checkbox" name="allowed_majors" value="{{ major.pk }}" 
+                                               class="form-check-input" id="edit_major_{{ major.pk }}"
+                                               {% if major in edit_course.allowed_majors.all %}checked{% endif %}>
+                                        <label class="form-check-label" for="edit_major_{{ major.pk }}">
+                                            {{ major.name }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-save me-2"></i>ذخیره تغییرات
+                        </button>
+                        <a href="{% url 'admin_panel:manage_courses' %}" class="btn btn-secondary btn-lg">
+                            انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

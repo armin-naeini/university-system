@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}مدیریت ترم‌ها{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-calendar-alt me-2"></i>مدیریت ترم‌های تحصیلی</h4>
+    <a href="{% url 'admin_panel:add_term' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>ایجاد ترم جدید
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if terms %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>کد ترم</th>
+                            <th>سال</th>
+                            <th>نیم‌سال</th>
+                            <th>وضعیت</th>
+                            <th>انتخاب واحد</th>
+                            <th>حذف و اضافه</th>
+                            <th>حداکثر واحد</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for term in terms %}
+                        <tr class="{% if term.is_active %}table-success{% endif %}">
+                            <td><strong>{{ term.term_code }}</strong></td>
+                            <td>{{ term.year }}</td>
+                            <td>{{ term.get_semester_display }}</td>
+                            <td>
+                                {% if term.is_active %}
+                                    <span class="badge bg-success">فعال</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">غیرفعال</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>
+                                    {{ term.registration_start|date:"Y/m/d" }} 
+                                    تا {{ term.registration_end|date:"Y/m/d" }}
+                                </small>
+                            </td>
+                            <td>
+                                <small>
+                                    {{ term.add_drop_start|date:"Y/m/d" }} 
+                                    تا {{ term.add_drop_end|date:"Y/m/d" }}
+                                </small>
+                            </td>
+                            <td>{{ term.max_units }}</td>
+                            <td>
+                                {% if not term.is_active %}
+                                    <a href="{% url 'admin_panel:activate_term' term.pk %}" 
+                                       class="btn btn-success btn-sm"
+                                       onclick="return confirm('آیا از فعال‌سازی این ترم مطمئن هستید؟')">
+                                        <i class="fas fa-check me-1"></i>فعال‌سازی
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                <h5>هیچ ترمی تعریف نشده است</h5>
+                <a href="{% url 'admin_panel:add_term' %}" class="btn btn-primary mt-3">
+                    ایجاد اولین ترم
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}گزارش اساتید{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-chalkboard-teacher me-2"></i>گزارش اساتید</h4>
+    <a href="{% url 'admin_panel:reports' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if professors %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>کد استادی</th>
+                            <th>نام</th>
+                            <th>گروه آموزشی</th>
+                            <th>مرتبه</th>
+                            <th>دروس (این ترم)</th>
+                            <th>دانشجویان</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for prof in professors %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ prof.professor_id }}</td>
+                            <td>{{ prof.user.get_full_name }}</td>
+                            <td>{{ prof.department.name }}</td>
+                            <td>{{ prof.get_rank_display }}</td>
+                            <td>
+                                <span class="badge bg-primary">{{ prof.course_count }}</span>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">{{ prof.student_count }} نفر</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-chalkboard-teacher fa-4x text-muted mb-3"></i>
+                <h5>هیچ استادی ثبت نشده است</h5>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

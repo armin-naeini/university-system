@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}ثبت نمرات - {{ offering.course.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4><i class="fas fa-pen me-2"></i>ثبت نمرات</h4>
+        <h6 class="text-muted">{{ offering.course.title }} ({{ offering.course.course_code }})</h6>
+    </div>
+    <a href="{% url 'professor_panel:class_roster' offering.pk %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+{% if enrollments %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ردیف</th>
+                                <th>شماره دانشجویی</th>
+                                <th>نام و نام خانوادگی</th>
+                                <th>گروه</th>
+                                <th>نمره فعلی</th>
+                                <th>نمره جدید</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in enrollments %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ enrollment.student.student_id }}</td>
+                                <td>{{ enrollment.student.user.get_full_name }}</td>
+                                <td>{{ enrollment.class_group.section_number }}</td>
+                                <td>
+                                    {% if enrollment.grade %}
+                                        <span class="badge {% if enrollment.grade >= 10 %}bg-success{% else %}bg-danger{% endif %}">
+                                            {{ enrollment.grade }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">ثبت نشده</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <input type="number" 
+                                           name="grade_{{ enrollment.pk }}" 
+                                           class="form-control form-control-sm" 
+                                           style="width: 100px;"
+                                           min="0" 
+                                           max="20" 
+                                           step="0.25"
+                                           value="{{ enrollment.grade|default:'' }}"
+                                           placeholder="۰ تا ۲۰">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    نمره باید بین ۰ تا ۲۰ باشد. اعداد اعشاری با گام ۰.۲۵ مجاز هستند.
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-save me-2"></i>ذخیره تمام نمرات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+{% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="fas fa-user-slash fa-4x mb-3"></i>
+        <h5>هیچ دانشجویی ثبت‌نام نکرده است</h5>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// اعتبارسنجی سمت کاربر
+document.querySelector('form').addEventListener('submit', function(e) {
+    const inputs = document.querySelectorAll('input[type="number"]');
+    let hasError = false;
+    
+    inputs.forEach(input => {
+        const value = parseFloat(input.value);
+        if (input.value && (isNaN(value) || value < 0 || value > 20)) {
+            input.classList.add('is-invalid');
+            hasError = true;
+        } else {
+            input.classList.remove('is-invalid');
+        }
+    });
+    
+    if (hasError) {
+        e.preventDefault();
+        alert('لطفاً نمرات را بین ۰ تا ۲۰ وارد کنید.');
+    }
+});
+</script>
+{% endblock %}

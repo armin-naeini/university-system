@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}مدیریت دروس{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-book me-2"></i>مدیریت دروس</h4>
+    <a href="{% url 'admin_panel:add_course' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>ایجاد درس جدید
+    </a>
+</div>
+
+<!-- جستجو -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="col-md-8">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="جستجوی نام یا کد درس..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-info w-100">
+                    <i class="fas fa-search me-2"></i>جستجو
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'admin_panel:manage_courses' %}" class="btn btn-secondary w-100">
+                    همه
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول دروس -->
+<div class="card">
+    <div class="card-body">
+        {% if courses %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>کد درس</th>
+                            <th>نام درس</th>
+                            <th>واحد</th>
+                            <th>گروه</th>
+                            <th>نوع</th>
+                            <th>پیش‌نیاز</th>
+                            <th>هم‌نیازها</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                        <tr>
+                            <td><strong>{{ course.course_code }}</strong></td>
+                            <td>{{ course.title }}</td>
+                            <td>{{ course.credits }}</td>
+                            <td>{{ course.department.name }}</td>
+                            <td>
+                                <span class="badge {% if course.course_type == 'required' %}bg-danger{% elif course.course_type == 'elective' %}bg-warning{% else %}bg-info{% endif %}">
+                                    {{ course.get_course_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if course.prerequisite %}
+                                    <span class="badge bg-secondary">{{ course.prerequisite.title }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for coreq in course.corequisites.all %}
+                                    <span class="badge bg-info me-1">{{ coreq.title }}</span>
+                                {% empty %}
+                                    <span class="text-muted">-</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_panel:edit_course' course.pk %}" 
+                                   class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit me-1"></i>ویرایش
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                <h5>هیچ درسی یافت نشد</h5>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

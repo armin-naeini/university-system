@@ -1,3 +1,297 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib import messages
+from django.db import models
+from django.utils import timezone
+from core.models import (
+    Professor, CourseOffering, ClassGroup, Enrollment, Term, Attendance
+)
+from core.services import ProfessorService
 
-# Create your views here.
+
+def is_professor(user):
+    """بررسی اینکه کاربر استاد است"""
+    return user.is_authenticated and user.user_type == 'professor'
+
+
+@login_required
+@user_passes_test(is_professor, login_url='professor_login')
+def dashboard(request):
+    """داشبورد استاد"""
+    professor = request.user.professor_profile
+    active_term = Term.objects.filter(is_active=True).first()
+
+    context = {
+        'professor': professor,
+        'active_term': active_term,
+    }
+
+    if active_term:
+        # دریافت دروس ارائه‌شده در ترم جاری
+        offerings = ProfessorService.get_professor_offerings(professor, active_term)
+
+        # آمار کلی
+        total_students = Enrollment.objects.filter(
+            class_group__offering__professor=professor,
+            class_group__offering__term=active_term,
+            status='active'
+        ).count()
+
+        context.update({
+            'offerings': offerings,
+            'total_students': total_students,
+            'offerings_count': offerings.count(),
+        })
+
+    return render(request, 'professor_panel/dashboard.html', context)
+
+
+@login_required
+@user_passes_test(is_professor, login_url='professor_login')
+def class_roster(request, offering_id):
+    """لیست دانشجویان یک کلاس"""
+    professor = request.user.professor_profile
+    offering = get_object_or_404(
+        CourseOffering,
+        pk=offering_id,
+        professor=professor
+    )
+
+    # دریافت تمام ثبت‌نام‌های فعال
+    enrollments = Enrollment.objects.filter(
+        class_group__offering=offering,
+        status='active'
+    ).select_related(
+        'student__user',
+        'class_group'
+    ).order_by('class_group__section_number', 'student__student_id')
+
+    # آمار حضور و غیاب
+    attendance_report = ProfessorService.get_attendance_report(offering)
+
+    context = {
+        'offering': offering,
+        'enrollments': enrollments,
+        'attendance_report': attendance_report,
+    }
+
+    return render(request, 'professor_panel/class_roster.html', context)
+
+
+@login_required
+@user_passes_test(is_professor, login_url='professor_login')
+def submit_grades(request, offering_id):
+    """ثبت نمرات"""
+    professor = request.user.professor_profile
+    offering = get_object_or_404(
+        CourseOffering,
+        pk=offering_id,
+        professor=professor
+    )
+
+    if request.method == 'POST':
+        grades_dict = {}
+
+        for enrollment in Enrollment.objects.filter(
+                class_group__offering=offering,
+                status='active'
+        ):
+            grade_key = f'grade_{enrollment.pk}'
+            if grade_key in request.POST and request.POST[grade_key].strip():
+                try:
+                    grade = float(request.POST[grade_key])
+                    if 0 <= grade <= 20:
+                        grades_dict[enrollment.pk] = grade
+                except ValueError:
+                    messages.warning(
+                        request,
+                        f'نمره {request.POST[grade_key]} برای دانشجوی '
+                        f'{enrollment.student.user.get_full_name()} معتبر نیست.'
+                    )
+
+        if grades_dict:
+            updated = ProfessorService.submit_grades(offering, grades_dict)
+            messages.success(request, f'✅ نمرات {updated} دانشجو با موفقیت ثبت شد.')
+        else:
+            messages.warning(request, 'هیچ نمره‌ای ثبت نشد.')
+
+        return redirect('professor_panel:class_roster', offering_id=offering_id)
+
+    # GET: نمایش فرم ثبت نمرات
+    enrollments = Enrollment.objects.filter(
+        class_group__offering=offering,
+        status='active'
+    ).select_related(
+        'student__user',
+        'class_group'
+    ).order_by('class_group__section_number', 'student__student_id')
+
+    context = {
+        'offering': offering,
+        'enrollments': enrollments,
+    }
+
+    return render(request, 'professor_panel/submit_grades.html', context)
+
+
+@login_required
+@user_passes_test(is_professor, login_url='professor_login')
+def attendance(request, offering_id):
+    """ثبت حضور و غیاب"""
+    professor = request.user.professor_profile
+    offering = get_object_or_404(
+        CourseOffering,
+        pk=offering_id,
+        professor=professor
+    )
+
+    if request.method == 'POST':
+        date_str = request.POST.get('date')
+        if not date_str:
+            messages.error(request, 'لطفاً تاریخ را انتخاب کنید.')
+            return redirect('professor_panel:attendance', offering_id=offering_id)
+
+        try:
+            from datetime import datetime
+            date = datetime.strptime(date_str, '%Y-%m-%d').date()
+        except ValueError:
+            messages.error(request, 'فرمت تاریخ نامعتبر است.')
+            return redirect('professor_panel:attendance', offering_id=offering_id)
+
+        attendance_dict = {}
+        for enrollment in Enrollment.objects.filter(
+                class_group__offering=offering,
+                status='active'
+        ):
+            status_key = f'attendance_{enrollment.pk}'
+            if status_key in request.POST:
+                attendance_dict[enrollment.pk] = request.POST[status_key]
+            else:
+                attendance_dict[enrollment.pk] = 'present'  # پیش‌فرض: حاضر
+
+        updated = ProfessorService.submit_attendance(offering, date, attendance_dict)
+        messages.success(
+            request,
+            f'✅ حضور و غیاب {updated} دانشجو برای تاریخ {date_str} ثبت شد.'
+        )
+
+        return redirect('professor_panel:attendance', offering_id=offering_id)
+
+    # GET: نمایش فرم حضور و غیاب
+    enrollments = Enrollment.objects.filter(
+        class_group__offering=offering,
+        status='active'
+    ).select_related(
+        'student__user',
+        'class_group'
+    ).order_by('class_group__section_number', 'student__student_id')
+
+    # دریافت آخرین تاریخ‌های ثبت شده
+    attendance_dates = Attendance.objects.filter(
+        enrollment__class_group__offering=offering
+    ).values_list('date', flat=True).distinct().order_by('-date')[:10]
+
+    # دریافت حضور و غیاب آخرین جلسه
+    last_date = attendance_dates.first()
+    last_attendance = {}
+    if last_date:
+        attendances = Attendance.objects.filter(
+            enrollment__class_group__offering=offering,
+            date=last_date
+        )
+        for att in attendances:
+            last_attendance[att.enrollment_id] = att.status
+
+    context = {
+        'offering': offering,
+        'enrollments': enrollments,
+        'attendance_dates': attendance_dates,
+        'last_date': last_date,
+        'last_attendance': last_attendance,
+        'today': timezone.now().date(),
+    }
+
+    return render(request, 'professor_panel/attendance.html', context)
+
+
+@login_required
+@user_passes_test(is_professor, login_url='professor_login')
+def attendance_report(request, offering_id):
+    """گزارش کامل حضور و غیاب"""
+    professor = request.user.professor_profile
+    offering = get_object_or_404(
+        CourseOffering,
+        pk=offering_id,
+        professor=professor
+    )
+
+    # گزارش حضور و غیاب
+    report = ProfessorService.get_attendance_report(offering)
+
+    # تاریخ‌های جلسات
+    attendance_dates = Attendance.objects.filter(
+        enrollment__class_group__offering=offering
+    ).values_list('date', flat=True).distinct().order_by('date')
+
+    # جدول کامل حضور و غیاب
+    attendance_table = []
+    for enrollment in Enrollment.objects.filter(
+            class_group__offering=offering,
+            status='active'
+    ).select_related('student__user', 'class_group'):
+        row = {
+            'enrollment': enrollment,
+            'student': enrollment.student,
+            'records': []
+        }
+
+        for date in attendance_dates:
+            try:
+                att = Attendance.objects.get(enrollment=enrollment, date=date)
+                row['records'].append(att.status)
+            except Attendance.DoesNotExist:
+                row['records'].append(None)
+
+        attendance_table.append(row)
+
+    context = {
+        'offering': offering,
+        'report': report,
+        'attendance_dates': attendance_dates,
+        'attendance_table': attendance_table,
+    }
+
+    return render(request, 'professor_panel/attendance_report.html', context)
+
+
+@login_required
+@user_passes_test(is_professor, login_url='professor_login')
+def grade_report(request, offering_id):
+    """گزارش نمرات"""
+    professor = request.user.professor_profile
+    offering = get_object_or_404(
+        CourseOffering,
+        pk=offering_id,
+        professor=professor
+    )
+
+    enrollments = Enrollment.objects.filter(
+        class_group__offering=offering
+    ).select_related('student__user', 'class_group').order_by('-grade')
+
+    # آمار نمرات
+    grades = [e.grade for e in enrollments if e.grade is not None]
+    avg_grade = sum(grades) / len(grades) if grades else 0
+    passed = sum(1 for g in grades if g >= 10)
+    failed = len(grades) - passed
+
+    context = {
+        'offering': offering,
+        'enrollments': enrollments,
+        'avg_grade': round(avg_grade, 2),
+        'passed_count': passed,
+        'failed_count': failed,
+        'total_count': len(grades),
+    }
+
+    return render(request, 'professor_panel/grade_report.html', context)

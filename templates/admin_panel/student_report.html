@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}گزارش دانشجویان{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-user-graduate me-2"></i>گزارش دانشجویان</h4>
+    <a href="{% url 'admin_panel:reports' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+<!-- فیلتر -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="col-md-4">
+                <select name="gpa_filter" class="form-select" onchange="this.form.submit()">
+                    <option value="">همه دانشجویان</option>
+                    <option value="failing" {% if gpa_filter == 'failing' %}selected{% endif %}>
+                        مشروط (معدل زیر ۱۲)
+                    </option>
+                    <option value="excellent" {% if gpa_filter == 'excellent' %}selected{% endif %}>
+                        ممتاز (معدل بالای ۱۷)
+                    </option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول -->
+<div class="card">
+    <div class="card-body">
+        {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>شماره دانشجویی</th>
+                            <th>نام</th>
+                            <th>رشته</th>
+                            <th>سال ورود</th>
+                            <th>معدل</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.user.get_full_name }}</td>
+                            <td>{{ student.major.name }}</td>
+                            <td>{{ student.entry_year }}</td>
+                            <td>
+                                <span class="badge {% if student.gpa >= 17 %}bg-success{% elif student.gpa >= 12 %}bg-info{% else %}bg-danger{% endif %} fs-6">
+                                    {{ student.gpa|floatformat:2 }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if student.gpa >= 17 %}
+                                    <span class="badge bg-success">ممتاز</span>
+                                {% elif student.gpa >= 12 %}
+                                    <span class="badge bg-info">عادی</span>
+                                {% else %}
+                                    <span class="badge bg-danger">مشروط</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-3">
+                <strong>تعداد کل: {{ students|length }} دانشجو</strong>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-user-slash fa-4x text-muted mb-3"></i>
+                <h5>دانشجویی با این شرایط یافت نشد</h5>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

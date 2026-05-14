@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}گزارش ثبت‌نام‌ها{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-clipboard-list me-2"></i>گزارش ثبت‌نام‌ها</h4>
+    <a href="{% url 'admin_panel:reports' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+<!-- فیلتر ترم -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="col-md-4">
+                <select name="term_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">همه ترم‌ها</option>
+                    {% for term in terms %}
+                        <option value="{{ term.pk }}" 
+                                {% if selected_term_id == term.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ term }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول گزارش -->
+<div class="card">
+    <div class="card-body">
+        {% if report %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>کد درس</th>
+                            <th>نام درس</th>
+                            <th>استاد</th>
+                            <th>ظرفیت</th>
+                            <th>ثبت‌نامی</th>
+                            <th>خالی</th>
+                            <th>درصد تکمیل</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in report %}
+                        <tr>
+                            <td>{{ item.course_code }}</td>
+                            <td>{{ item.course_title }}</td>
+                            <td>{{ item.professor }}</td>
+                            <td>{{ item.capacity }}</td>
+                            <td>{{ item.enrolled }}</td>
+                            <td>{{ item.available }}</td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar {% if item.fill_percentage >= 80 %}bg-danger{% elif item.fill_percentage >= 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                                         style="width: {{ item.fill_percentage }}%">
+                                        {{ item.fill_percentage }}%
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge {% if item.status == 'تکمیل' %}bg-danger{% else %}bg-success{% endif %}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-chart-bar fa-4x mb-3"></i>
+                <h5>داده‌ای برای نمایش وجود ندارد</h5>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}برنامه هفتگی{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-calendar-week me-2"></i>برنامه هفتگی</h4>
+    <a href="{% url 'student_panel:dashboard' %}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">{{ active_term }}</h5>
+        <span class="badge bg-light text-dark fs-6">مجموع: {{ total_credits }} واحد</span>
+    </div>
+    <div class="card-body">
+        {% if enrollments %}
+            <div class="table-responsive">
+                <table class="table table-bordered text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ساعت</th>
+                            {% for day_name in days_farsi %}
+                                <th>{{ day_name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for time_slot in time_slots %}
+                        <tr>
+                            <td class="table-light fw-bold">{{ time_slot }}</td>
+                            {% for day in days %}
+                            <td class="p-1">
+                                {% for class in schedule|get_item:day|get_item:'classes' %}
+                                    {% with class.time as class_time %}
+                                        {% if class_time|startswith:time_slot %}
+                                            <div class="p-2 rounded bg-info bg-opacity-25 border border-info">
+                                                <strong>{{ class.course_name }}</strong><br>
+                                                <small>{{ class.classroom }}</small>
+                                            </div>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% endfor %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- نمای کارتی برای موبایل -->
+            <div class="d-md-none mt-4">
+                {% for day in days %}
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <strong>{{ schedule|get_item:day|get_item:'name' }}</strong>
+                    </div>
+                    <div class="card-body">
+                        {% if schedule|get_item:day|get_item:'classes' %}
+                            {% for class in schedule|get_item:day|get_item:'classes' %}
+                                <div class="alert alert-info mb-2">
+                                    <strong>{{ class.course_name }}</strong> ({{ class.course_code }})<br>
+                                    <small>
+                                        🕐 {{ class.time }} | 🏫 {{ class.classroom }}<br>
+                                        👨‍🏫 {{ class.professor }} | ⭐ {{ class.credits }} واحد
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">بدون کلاس</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-calendar-times fa-4x mb-3"></i>
+                <h5>هیچ درسی ثبت‌نام نشده است</h5>
+                <a href="{% url 'student_panel:course_list' %}" class="btn btn-primary mt-3">
+                    انتخاب واحد
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

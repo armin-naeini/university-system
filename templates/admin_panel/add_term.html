@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}ایجاد ترم جدید{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>ایجاد ترم جدید</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">سال تحصیلی <span class="text-danger">*</span></label>
+                            <input type="number" name="year" class="form-control" 
+                                   value="{% now 'Y' %}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">نیم‌سال <span class="text-danger">*</span></label>
+                            <select name="semester" class="form-select" required>
+                                <option value="1">نیم‌سال اول</option>
+                                <option value="2">نیم‌سال دوم</option>
+                                <option value="3">تابستان</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <strong>بازه انتخاب واحد:</strong>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">شروع <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="registration_start" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">پایان <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="registration_end" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <strong>بازه حذف و اضافه:</strong>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">شروع <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="add_drop_start" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">پایان <span class="text-danger">*</span></label>
+                            <input type="datetime-local" name="add_drop_end" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-secondary">
+                        <strong>بازه ترم:</strong>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">شروع ترم <span class="text-danger">*</span></label>
+                            <input type="date" name="term_start" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">پایان ترم <span class="text-danger">*</span></label>
+                            <input type="date" name="term_end" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">حداکثر واحد</label>
+                            <input type="number" name="max_units" class="form-control" value="20">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">حداقل واحد</label>
+                            <input type="number" name="min_units" class="form-control" value="12">
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>ایجاد ترم
+                        </button>
+                        <a href="{% url 'admin_panel:manage_terms' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

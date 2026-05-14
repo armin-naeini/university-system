@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}گزارش نمرات - {{ offering.course.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4><i class="fas fa-chart-line me-2"></i>گزارش نمرات</h4>
+        <h6 class="text-muted">{{ offering.course.title }}</h6>
+    </div>
+    <a href="{% url 'professor_panel:class_roster' offering.pk %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-right me-2"></i>بازگشت
+    </a>
+</div>
+
+<!-- خلاصه آماری -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h5>میانگین نمرات</h5>
+                <h2>{{ avg_grade }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h5>قبولی</h5>
+                <h2>{{ passed_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h5>مردودی</h5>
+                <h2>{{ failed_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h5>کل دانشجویان</h5>
+                <h2>{{ total_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- توزیع نمرات -->
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+        <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>نمودار توزیع نمرات</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for range_label, range_min, range_max in "عالی:17:20,خوب:14:17,متوسط:12:14,ضعیف:10:12,مردود:0:10"|split:"," %}
+            {% with range_min=range_min|floatformat:0 range_max=range_max|floatformat:0 %}
+            <div class="col-md-2 text-center mb-3">
+                <h6>{{ range_label }}</h6>
+                <h4>
+                    {% with count=0 %}
+                        {% for enrollment in enrollments %}
+                            {% if enrollment.grade >= range_min|floatformat:0 and enrollment.grade < range_max|floatformat:0 %}
+                                {{ count|add:"1" }}
+                            {% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                </h4>
+                <small>{{ range_min }}-{{ range_max }}</small>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- جدول نمرات -->
+<div class="card">
+    <div class="card-body">
+        {% if enrollments %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>شماره دانشجویی</th>
+                            <th>نام</th>
+                            <th>نمره</th>
+                            <th>وضعیت</th>
+                            <th>تاریخ ثبت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enrollment in enrollments %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ enrollment.student.student_id }}</td>
+                            <td>{{ enrollment.student.user.get_full_name }}</td>
+                            <td>
+                                {% if enrollment.grade %}
+                                    <span class="badge {% if enrollment.grade >= 10 %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                        {{ enrollment.grade }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">ثبت نشده</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if enrollment.grade %}
+                                    {% if enrollment.grade >= 10 %}
+                                        <span class="badge bg-success">قبول</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">مردود</span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>{{ enrollment.enrollment_date|date:"Y/m/d" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

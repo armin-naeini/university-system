@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}پروفایل کاربری{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center">
+                <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>پروفایل کاربری</h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                <h4>{{ user.get_full_name }}</h4>
+                
+                <hr>
+                
+                <table class="table table-bordered text-start">
+                    <tr>
+                        <th>نام کاربری:</th>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>کد ملی:</th>
+                        <td>{{ user.national_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>نوع کاربر:</th>
+                        <td>
+                            <span class="badge bg-primary">{{ user.get_user_type_display }}</span>
+                        </td>
+                    </tr>
+                    
+                    {% if user.user_type == 'student' and user.student_profile %}
+                    <tr>
+                        <th>شماره دانشجویی:</th>
+                        <td>{{ user.student_profile.student_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>رشته:</th>
+                        <td>{{ user.student_profile.major.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>سال ورود:</th>
+                        <td>{{ user.student_profile.entry_year }}</td>
+                    </tr>
+                    <tr>
+                        <th>معدل کل:</th>
+                        <td>
+                            <span class="badge bg-info fs-6">{{ user.student_profile.gpa|floatformat:2 }}</span>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    
+                    {% if user.user_type == 'professor' and user.professor_profile %}
+                    <tr>
+                        <th>کد استادی:</th>
+                        <td>{{ user.professor_profile.professor_id }}</td>
+                    </tr>
+                    <tr>
+                        <th>گروه آموزشی:</th>
+                        <td>{{ user.professor_profile.department.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>مرتبه علمی:</th>
+                        <td>{{ user.professor_profile.get_rank_display }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

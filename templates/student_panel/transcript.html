@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}کارنامه تحصیلی{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-chart-bar me-2"></i>کارنامه تحصیلی</h4>
+    <div>
+        <a href="{% url 'student_panel:dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-right me-2"></i>بازگشت
+        </a>
+    </div>
+</div>
+
+<!-- خلاصه -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h5>معدل کل</h5>
+                <h2>{{ student.gpa|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h5>واحدهای گذرانده</h5>
+                <h2>{{ total_credits_passed }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h5>تعداد ترم‌ها</h5>
+                <h2>{{ terms_data|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- کارنامه ترم‌بندی شده -->
+{% if terms_data %}
+    <div class="accordion" id="transcriptAccordion">
+        {% for term_data in terms_data %}
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" 
+                        type="button" data-bs-toggle="collapse" 
+                        data-bs-target="#term{{ forloop.counter }}">
+                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                        <strong>{{ term_data.term }}</strong>
+                        <span class="badge bg-primary ms-3">معدل: {{ term_data.term_gpa }}</span>
+                        <span class="badge bg-success ms-2">{{ term_data.credits_passed }} واحد گذرانده</span>
+                    </div>
+                </button>
+            </h2>
+            <div id="term{{ forloop.counter }}" 
+                 class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                 data-bs-parent="#transcriptAccordion">
+                <div class="accordion-body">
+                    {% if term_data.enrollments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>کد درس</th>
+                                        <th>نام درس</th>
+                                        <th>واحد</th>
+                                        <th>نمره</th>
+                                        <th>وضعیت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for enrollment in term_data.enrollments %}
+                                    <tr>
+                                        <td>{{ enrollment.class_group.offering.course.course_code }}</td>
+                                        <td>{{ enrollment.class_group.offering.course.title }}</td>
+                                        <td>{{ enrollment.class_group.offering.course.credits }}</td>
+                                        <td>
+                                            {% if enrollment.grade %}
+                                                <span class="badge {% if enrollment.grade >= 10 %}bg-success{% elif enrollment.grade >= 7 %}bg-warning{% else %}bg-danger{% endif %} fs-6">
+                                                    {{ enrollment.grade }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if enrollment.status == 'completed' %}
+                                                {% if enrollment.grade >= 10 %}
+                                                    <span class="badge bg-success">قبول</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">مردود</span>
+                                                {% endif %}
+                                            {% elif enrollment.status == 'dropped' %}
+                                                <span class="badge bg-warning">حذف</span>
+                                            {% elif enrollment.status == 'active' %}
+                                                <span class="badge bg-info">در جریان</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="3"><strong>جمع</strong></td>
+                                        <td><strong>معدل: {{ term_data.term_gpa }}</strong></td>
+                                        <td><strong>{{ term_data.credits_passed }} واحد</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">اطلاعاتی برای این ترم ثبت نشده است.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="fas fa-chart-bar fa-4x mb-3"></i>
+        <h5>هنوز هیچ نمره‌ای ثبت نشده است</h5>
+    </div>
+{% endif %}
+{% endblock %}

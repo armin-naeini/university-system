@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}دانشگاه مجازی البرز - سامانه جامع آموزش{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 text-center">
+        <!-- لوگو و عنوان -->
+        <div class="mb-5">
+            <i class="fas fa-university fa-5x text-primary mb-3"></i>
+            <h1 class="display-4 fw-bold text-primary">دانشگاه مجازی البرز</h1>
+            <p class="lead text-muted">سامانه جامع مدیریت آموزش و ثبت‌نام</p>
+        </div>
+        
+        <!-- کارت‌های ورود -->
+        <div class="row g-4 mt-4">
+            <!-- ورود دانشجو -->
+            <div class="col-md-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-graduate fa-4x text-primary mb-3"></i>
+                        <h3 class="card-title">دانشجویان</h3>
+                        <p class="card-text text-muted">
+                            انتخاب واحد، مشاهده برنامه هفتگی، کارنامه و حذف و اضافه
+                        </p>
+                        <a href="{% url 'student_login' %}" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>ورود دانشجو
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ورود استاد -->
+            <div class="col-md-4">
+                <div class="card h-100 border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chalkboard-teacher fa-4x text-success mb-3"></i>
+                        <h3 class="card-title">اساتید</h3>
+                        <p class="card-text text-muted">
+                            مشاهده کلاس‌ها، ثبت نمرات، حضور و غیاب و گزارش‌ها
+                        </p>
+                        <a href="{% url 'professor_login' %}" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>ورود استاد
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ورود مدیر -->
+            <div class="col-md-4">
+                <div class="card h-100 border-danger">
+                    <div class="card-body text-center">
+                        <i class="fas fa-cogs fa-4x text-danger mb-3"></i>
+                        <h3 class="card-title">مدیران سیستم</h3>
+                        <p class="card-text text-muted">
+                            مدیریت کاربران، دروس، ترم‌ها، ارائه‌ها و گزارش‌های سیستم
+                        </p>
+                        <a href="{% url 'admin_login' %}" class="btn btn-danger btn-lg w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>ورود مدیر
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- اطلاعیه‌ها -->
+        {% if active_term %}
+        <div class="card mt-5 bg-light">
+            <div class="card-body">
+                <h4 class="text-primary">
+                    <i class="fas fa-bullhorn me-2"></i>اطلاعیه‌ها
+                </h4>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    ترم فعال: {{ active_term }}
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-clock me-2"></i>
+                    شروع انتخاب واحد: {{ active_term.registration_start|date:"Y/m/d - H:i" }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
