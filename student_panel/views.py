@@ -189,7 +189,6 @@ def drop_course(request, enrollment_id):
 @login_required
 @user_passes_test(is_student, login_url='student_login')
 def weekly_schedule(request):
-    """برنامه هفتگی دانشجو"""
     student = request.user.student_profile
     active_term = Term.objects.filter(is_active=True).first()
 
@@ -197,7 +196,6 @@ def weekly_schedule(request):
         messages.warning(request, 'ترم فعالی وجود ندارد.')
         return redirect('student_panel:dashboard')
 
-    # دریافت دروس ثبت‌نام شده
     enrollments = Enrollment.objects.filter(
         student=student,
         status='active',
@@ -208,48 +206,19 @@ def weekly_schedule(request):
         'class_group__offering__professor'
     ).order_by('class_group__day', 'class_group__start_time')
 
-    # ساختاردهی برنامه بر اساس روز
-    days = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday']
-    days_farsi = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه']
-
-    schedule = {}
-    for day, day_fa in zip(days, days_farsi):
-        schedule[day] = {
-            'name': day_fa,
-            'classes': []
-        }
-
-    for enrollment in enrollments:
-        day = enrollment.class_group.day
-        schedule[day]['classes'].append({
-            'enrollment_id': enrollment.pk,
-            'course_name': enrollment.class_group.offering.course.title,
-            'course_code': enrollment.class_group.offering.course.course_code,
-            'professor': enrollment.class_group.offering.professor.user.get_full_name(),
-            'time': f"{enrollment.class_group.start_time.strftime('%H:%M')} - {enrollment.class_group.end_time.strftime('%H:%M')}",
-            'classroom': enrollment.class_group.classroom,
-            'credits': enrollment.class_group.offering.course.credits,
-            'section': enrollment.class_group.section_number,
-        })
-
-    # محاسبه زمان‌های اشغال شده برای نمایش گرافیکی
-    time_slots = []
-    for hour in range(8, 20):  # ۸ صبح تا ۸ شب
-        time_slots.append(f"{hour:02d}:00")
-        time_slots.append(f"{hour:02d}:30")
+    days_farsi = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه']
+    days_en = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday']
+    days_zipped = list(zip(days_farsi, days_en))
 
     total_credits = enrollments.aggregate(
         total=models.Sum('class_group__offering__course__credits')
     )['total'] or 0
 
     context = {
-        'schedule': schedule,
-        'days_farsi': days_farsi,
-        'days': days,
-        'time_slots': time_slots,
+        'enrollments': enrollments,
+        'days_zipped': days_zipped,
         'total_credits': total_credits,
         'active_term': active_term,
-        'enrollments': enrollments,
     }
 
     return render(request, 'student_panel/weekly_schedule.html', context)

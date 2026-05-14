@@ -267,7 +267,6 @@ def attendance_report(request, offering_id):
 @login_required
 @user_passes_test(is_professor, login_url='professor_login')
 def grade_report(request, offering_id):
-    """گزارش نمرات"""
     professor = request.user.professor_profile
     offering = get_object_or_404(
         CourseOffering,
@@ -284,6 +283,17 @@ def grade_report(request, offering_id):
     avg_grade = sum(grades) / len(grades) if grades else 0
     passed = sum(1 for g in grades if g >= 10)
     failed = len(grades) - passed
+    no_grade = sum(1 for e in enrollments if e.grade is None)
+
+    # توزیع نمرات
+    grade_distribution = {
+        'excellent': sum(1 for g in grades if 17 <= g <= 20),
+        'good': sum(1 for g in grades if 14 <= g < 17),
+        'average': sum(1 for g in grades if 12 <= g < 14),
+        'weak': sum(1 for g in grades if 10 <= g < 12),
+        'failed': sum(1 for g in grades if g < 10),
+        'no_grade': no_grade,
+    }
 
     context = {
         'offering': offering,
@@ -291,7 +301,8 @@ def grade_report(request, offering_id):
         'avg_grade': round(avg_grade, 2),
         'passed_count': passed,
         'failed_count': failed,
-        'total_count': len(grades),
+        'total_count': len(grades) + no_grade,
+        'grade_distribution': grade_distribution,
     }
 
     return render(request, 'professor_panel/grade_report.html', context)

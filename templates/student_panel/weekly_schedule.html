@@ -17,64 +17,74 @@
     </div>
     <div class="card-body">
         {% if enrollments %}
-            <div class="table-responsive">
-                <table class="table table-bordered text-center">
-                    <thead class="table-light">
-                        <tr>
-                            <th>ساعت</th>
-                            {% for day_name in days_farsi %}
-                                <th>{{ day_name }}</th>
+            <div class="row">
+                {% for day_fa, day_en in days_zipped %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-light">
+                            <strong>{{ day_fa }}</strong>
+                        </div>
+                        <div class="card-body">
+                            {% for enrollment in enrollments %}
+                                {% if enrollment.class_group.day == day_en %}
+                                    <div class="alert alert-info mb-2 p-2">
+                                        <strong>{{ enrollment.class_group.offering.course.title }}</strong>
+                                        <small class="d-block mt-1">
+                                            🕐 {{ enrollment.class_group.start_time|time:"H:i" }} -
+                                            {{ enrollment.class_group.end_time|time:"H:i" }}
+                                        </small>
+                                        <small class="d-block">
+                                            🏫 {{ enrollment.class_group.classroom }} |
+                                            👨‍🏫 {{ enrollment.class_group.offering.professor.user.get_full_name }} |
+                                            ⭐ {{ enrollment.class_group.offering.course.credits }} واحد
+                                        </small>
+                                    </div>
+                                {% endif %}
                             {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for time_slot in time_slots %}
-                        <tr>
-                            <td class="table-light fw-bold">{{ time_slot }}</td>
-                            {% for day in days %}
-                            <td class="p-1">
-                                {% for class in schedule|get_item:day|get_item:'classes' %}
-                                    {% with class.time as class_time %}
-                                        {% if class_time|startswith:time_slot %}
-                                            <div class="p-2 rounded bg-info bg-opacity-25 border border-info">
-                                                <strong>{{ class.course_name }}</strong><br>
-                                                <small>{{ class.classroom }}</small>
-                                            </div>
-                                        {% endif %}
-                                    {% endwith %}
-                                {% endfor %}
-                            </td>
-                            {% endfor %}
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            
-            <!-- نمای کارتی برای موبایل -->
-            <div class="d-md-none mt-4">
-                {% for day in days %}
-                <div class="card mb-3">
-                    <div class="card-header bg-light">
-                        <strong>{{ schedule|get_item:day|get_item:'name' }}</strong>
-                    </div>
-                    <div class="card-body">
-                        {% if schedule|get_item:day|get_item:'classes' %}
-                            {% for class in schedule|get_item:day|get_item:'classes' %}
-                                <div class="alert alert-info mb-2">
-                                    <strong>{{ class.course_name }}</strong> ({{ class.course_code }})<br>
-                                    <small>
-                                        🕐 {{ class.time }} | 🏫 {{ class.classroom }}<br>
-                                        👨‍🏫 {{ class.professor }} | ⭐ {{ class.credits }} واحد
-                                    </small>
-                                </div>
-                            {% endfor %}
-                        {% else %}
-                            <p class="text-muted">بدون کلاس</p>
-                        {% endif %}
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
+            </div>
+
+            <!-- جدول ساده زمان‌بندی -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-table me-2"></i>نمای جدولی</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>روز</th>
+                                    <th>ساعت</th>
+                                    <th>درس</th>
+                                    <th>استاد</th>
+                                    <th>کلاس</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for enrollment in enrollments %}
+                                <tr>
+                                    <td>{{ enrollment.class_group.get_day_display }}</td>
+                                    <td>
+                                        {{ enrollment.class_group.start_time|time:"H:i" }} -
+                                        {{ enrollment.class_group.end_time|time:"H:i" }}
+                                    </td>
+                                    <td>
+                                        <strong>{{ enrollment.class_group.offering.course.title }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ enrollment.class_group.offering.course.course_code }}</small>
+                                    </td>
+                                    <td>{{ enrollment.class_group.offering.professor.user.get_full_name }}</td>
+                                    <td>{{ enrollment.class_group.classroom }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         {% else %}
             <div class="text-center py-5 text-muted">

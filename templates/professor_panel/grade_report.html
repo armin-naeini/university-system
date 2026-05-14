@@ -52,27 +52,40 @@
 <!-- توزیع نمرات -->
 <div class="card mb-4">
     <div class="card-header bg-dark text-white">
-        <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>نمودار توزیع نمرات</h6>
+        <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>توزیع نمرات</h6>
     </div>
     <div class="card-body">
-        <div class="row">
-            {% for range_label, range_min, range_max in "عالی:17:20,خوب:14:17,متوسط:12:14,ضعیف:10:12,مردود:0:10"|split:"," %}
-            {% with range_min=range_min|floatformat:0 range_max=range_max|floatformat:0 %}
-            <div class="col-md-2 text-center mb-3">
-                <h6>{{ range_label }}</h6>
-                <h4>
-                    {% with count=0 %}
-                        {% for enrollment in enrollments %}
-                            {% if enrollment.grade >= range_min|floatformat:0 and enrollment.grade < range_max|floatformat:0 %}
-                                {{ count|add:"1" }}
-                            {% endif %}
-                        {% endfor %}
-                    {% endwith %}
-                </h4>
-                <small>{{ range_min }}-{{ range_max }}</small>
+        <div class="row text-center">
+            <div class="col-sm-2 mb-3">
+                <h6>عالی</h6>
+                <h4>{{ grade_distribution.excellent }}</h4>
+                <small>۱۷-۲۰</small>
             </div>
-            {% endwith %}
-            {% endfor %}
+            <div class="col-sm-2 mb-3">
+                <h6>خوب</h6>
+                <h4>{{ grade_distribution.good }}</h4>
+                <small>۱۴-۱۷</small>
+            </div>
+            <div class="col-sm-2 mb-3">
+                <h6>متوسط</h6>
+                <h4>{{ grade_distribution.average }}</h4>
+                <small>۱۲-۱۴</small>
+            </div>
+            <div class="col-sm-2 mb-3">
+                <h6>ضعیف</h6>
+                <h4>{{ grade_distribution.weak }}</h4>
+                <small>۱۰-۱۲</small>
+            </div>
+            <div class="col-sm-2 mb-3">
+                <h6>مردود</h6>
+                <h4>{{ grade_distribution.failed }}</h4>
+                <small>۰-۱۰</small>
+            </div>
+            <div class="col-sm-2 mb-3">
+                <h6>ثبت نشده</h6>
+                <h4>{{ grade_distribution.no_grade }}</h4>
+                <small>-</small>
+            </div>
         </div>
     </div>
 </div>
@@ -90,7 +103,6 @@
                             <th>نام</th>
                             <th>نمره</th>
                             <th>وضعیت</th>
-                            <th>تاریخ ثبت</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -100,7 +112,7 @@
                             <td>{{ enrollment.student.student_id }}</td>
                             <td>{{ enrollment.student.user.get_full_name }}</td>
                             <td>
-                                {% if enrollment.grade %}
+                                {% if enrollment.grade is not None %}
                                     <span class="badge {% if enrollment.grade >= 10 %}bg-success{% else %}bg-danger{% endif %} fs-6">
                                         {{ enrollment.grade }}
                                     </span>
@@ -109,7 +121,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if enrollment.grade %}
+                                {% if enrollment.grade is not None %}
                                     {% if enrollment.grade >= 10 %}
                                         <span class="badge bg-success">قبول</span>
                                     {% else %}
@@ -117,7 +129,6 @@
                                     {% endif %}
                                 {% endif %}
                             </td>
-                            <td>{{ enrollment.enrollment_date|date:"Y/m/d" }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

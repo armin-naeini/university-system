@@ -58,7 +58,6 @@
                                 <th>نام و نام خانوادگی</th>
                                 <th>گروه</th>
                                 <th>وضعیت</th>
-                                <th>آخرین وضعیت</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -70,27 +69,10 @@
                                 <td>{{ enrollment.class_group.section_number }}</td>
                                 <td>
                                     <select name="attendance_{{ enrollment.pk }}" class="form-select form-select-sm attendance-select">
-                                        <option value="present" {% if last_attendance|get_item:enrollment.pk == 'present' %}selected{% endif %}>
-                                            ✅ حاضر
-                                        </option>
-                                        <option value="absent" {% if last_attendance|get_item:enrollment.pk == 'absent' %}selected{% endif %}>
-                                            ❌ غایب
-                                        </option>
-                                        <option value="late" {% if last_attendance|get_item:enrollment.pk == 'late' %}selected{% endif %}>
-                                            ⏰ تأخیر
-                                        </option>
+                                        <option value="present">✅ حاضر</option>
+                                        <option value="absent">❌ غایب</option>
+                                        <option value="late">⏰ تأخیر</option>
                                     </select>
-                                </td>
-                                <td>
-                                    {% if last_attendance|get_item:enrollment.pk %}
-                                        {% with last_attendance|get_item:enrollment.pk as status %}
-                                            <span class="badge {% if status == 'present' %}bg-success{% elif status == 'absent' %}bg-danger{% else %}bg-warning{% endif %}">
-                                                {{ status }}
-                                            </span>
-                                        {% endwith %}
-                                    {% else %}
-                                        <span class="text-muted">-</span>
-                                    {% endif %}
                                 </td>
                             </tr>
                             {% endfor %}

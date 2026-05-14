@@ -284,6 +284,8 @@ class ClassGroup(models.Model):
         ('monday', 'دوشنبه'),
         ('tuesday', 'سه‌شنبه'),
         ('wednesday', 'چهارشنبه'),
+        ('thursday', 'پنجشنبه'),
+        ('friday', 'جمعه'),
     )
     day = models.CharField(
         max_length=10,

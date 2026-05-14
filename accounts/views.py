@@ -1,9 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from .models import User
-from core.models import Student
 
 
 def login_view(request):
@@ -24,7 +22,7 @@ def student_login(request):
             if authenticated_user is not None:
                 login(request, authenticated_user)
                 messages.success(request, f'خوش آمدید {user.get_full_name()}')
-                return redirect('student_dashboard')
+                return redirect('student_panel:dashboard')  # ✅
             else:
                 messages.error(request, 'رمز عبور اشتباه است.')
         except User.DoesNotExist:
@@ -46,7 +44,7 @@ def professor_login(request):
             if authenticated_user is not None:
                 login(request, authenticated_user)
                 messages.success(request, f'خوش آمدید دکتر {user.get_full_name()}')
-                return redirect('professor_dashboard')
+                return redirect('professor_panel:dashboard')  # ✅
             else:
                 messages.error(request, 'رمز عبور اشتباه است.')
         except User.DoesNotExist:
@@ -66,7 +64,7 @@ def admin_login(request):
         if authenticated_user is not None and authenticated_user.user_type == 'admin':
             login(request, authenticated_user)
             messages.success(request, f'خوش آمدید {authenticated_user.get_full_name()}')
-            return redirect('admin_panel:dashboard')
+            return redirect('admin_panel:dashboard')  # ✅
         else:
             messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
 

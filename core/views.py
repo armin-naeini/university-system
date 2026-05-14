@@ -8,11 +8,11 @@ def home(request):
     # اگر کاربر لاگین کرده، هدایت به داشبورد مربوطه
     if request.user.is_authenticated:
         if request.user.user_type == 'student':
-            return redirect('student_dashboard')
+            return redirect('student_panel:dashboard')  # ✅
         elif request.user.user_type == 'professor':
-            return redirect('professor_dashboard')
+            return redirect('professor_panel:dashboard')  # ✅
         elif request.user.user_type == 'admin':
-            return redirect('admin_panel:dashboard')
+            return redirect('admin_panel:dashboard')  # ✅
 
     # دریافت ترم فعال برای نمایش
     active_term = Term.objects.filter(is_active=True).first()
