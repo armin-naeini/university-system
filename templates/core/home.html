@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}دانشگاه مجازی البرز - سامانه جامع آموزش{% endblock %}
+{% block title %}دانشگاه مجازی - سامانه جامع آموزش{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center mt-5">
@@ -9,10 +9,10 @@
         <!-- لوگو و عنوان -->
         <div class="mb-5">
             <i class="fas fa-university fa-5x text-primary mb-3"></i>
-            <h1 class="display-4 fw-bold text-primary">دانشگاه مجازی البرز</h1>
+            <h1 class="display-4 fw-bold text-primary">دانشگاه مجازی</h1>
             <p class="lead text-muted">سامانه جامع مدیریت آموزش و ثبت‌نام</p>
         </div>
-        
+
         <!-- کارت‌های ورود -->
         <div class="row g-4 mt-4">
             <!-- ورود دانشجو -->
@@ -24,13 +24,13 @@
                         <p class="card-text text-muted">
                             انتخاب واحد، مشاهده برنامه هفتگی، کارنامه و حذف و اضافه
                         </p>
-                        <a href="{% url 'student_login' %}" class="btn btn-primary btn-lg w-100">
+                        <a href="{% url 'accounts:student_login' %}" class="btn btn-primary btn-lg w-100">
                             <i class="fas fa-sign-in-alt me-2"></i>ورود دانشجو
                         </a>
                     </div>
                 </div>
             </div>
-            
+
             <!-- ورود استاد -->
             <div class="col-md-4">
                 <div class="card h-100 border-success">
@@ -40,13 +40,13 @@
                         <p class="card-text text-muted">
                             مشاهده کلاس‌ها، ثبت نمرات، حضور و غیاب و گزارش‌ها
                         </p>
-                        <a href="{% url 'professor_login' %}" class="btn btn-success btn-lg w-100">
+                        <a href="{% url 'accounts:professor_login' %}" class="btn btn-success btn-lg w-100">
                             <i class="fas fa-sign-in-alt me-2"></i>ورود استاد
                         </a>
                     </div>
                 </div>
             </div>
-            
+
             <!-- ورود مدیر -->
             <div class="col-md-4">
                 <div class="card h-100 border-danger">
@@ -56,7 +56,7 @@
                         <p class="card-text text-muted">
                             مدیریت کاربران، دروس، ترم‌ها، ارائه‌ها و گزارش‌های سیستم
                         </p>
-                        <a href="{% url 'admin_login' %}" class="btn btn-danger btn-lg w-100">
+                        <a href="{% url 'accounts:admin_login' %}" class="btn btn-danger btn-lg w-100">
                             <i class="fas fa-sign-in-alt me-2"></i>ورود مدیر
                         </a>
                     </div>

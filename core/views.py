@@ -12,7 +12,7 @@ def home(request):
         elif request.user.user_type == 'professor':
             return redirect('professor_dashboard')
         elif request.user.user_type == 'admin':
-            return redirect('admin_dashboard')
+            return redirect('admin_panel:dashboard')
 
     # دریافت ترم فعال برای نمایش
     active_term = Term.objects.filter(is_active=True).first()

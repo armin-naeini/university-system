@@ -66,7 +66,7 @@ def admin_login(request):
         if authenticated_user is not None and authenticated_user.user_type == 'admin':
             login(request, authenticated_user)
             messages.success(request, f'خوش آمدید {authenticated_user.get_full_name()}')
-            return redirect('admin_dashboard')
+            return redirect('admin_panel:dashboard')
         else:
             messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
 
