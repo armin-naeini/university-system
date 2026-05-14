@@ -3,170 +3,170 @@
 {% block title %}داشبورد مدیریت{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4><i class="fas fa-tachometer-alt me-2"></i>داشبورد مدیریت سیستم</h4>
-    <a href="{% url 'admin_panel:reports' %}" class="btn btn-info">
-        <i class="fas fa-chart-bar me-2"></i>گزارش‌های سیستم
-    </a>
-</div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4><i class="fas fa-tachometer-alt me-2"></i>داشبورد مدیریت سیستم</h4>
+        <a href="{% url 'admin_panel:reports' %}" class="btn btn-info">
+            <i class="fas fa-chart-bar me-2"></i>گزارش‌های سیستم
+        </a>
+    </div>
 
-<!-- کارت‌های آمار کلی -->
-<div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card bg-primary text-white h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-user-graduate fa-3x mb-2"></i>
-                <h2>{{ stats.total_students }}</h2>
-                <p class="mb-0">دانشجو</p>
+    <!-- کارت‌های آمار کلی -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-graduate fa-3x mb-2"></i>
+                    <h2>{{ stats.total_students }}</h2>
+                    <p class="mb-0">دانشجو</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chalkboard-teacher fa-3x mb-2"></i>
+                    <h2>{{ stats.total_professors }}</h2>
+                    <p class="mb-0">استاد</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-book fa-3x mb-2"></i>
+                    <h2>{{ stats.total_courses }}</h2>
+                    <p class="mb-0">درس</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar fa-3x mb-2"></i>
+                    <h2>{{ stats.total_terms }}</h2>
+                    <p class="mb-0">ترم</p>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-3 mb-3">
-        <div class="card bg-success text-white h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-chalkboard-teacher fa-3x mb-2"></i>
-                <h2>{{ stats.total_professors }}</h2>
-                <p class="mb-0">استاد</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card bg-info text-white h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-book fa-3x mb-2"></i>
-                <h2>{{ stats.total_courses }}</h2>
-                <p class="mb-0">درس</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 mb-3">
-        <div class="card bg-warning text-white h-100">
-            <div class="card-body text-center">
-                <i class="fas fa-calendar fa-3x mb-2"></i>
-                <h2>{{ stats.total_terms }}</h2>
-                <p class="mb-0">ترم</p>
-            </div>
-        </div>
-    </div>
-</div>
 
-<!-- ترم فعال -->
-{% if stats.active_term %}
-<div class="row mb-4">
-    <div class="col-12">
-        <div class="card border-success">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>ترم فعال: {{ stats.active_term }}</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-3 text-center">
-                        <h4 class="text-primary">{{ stats.active_offerings }}</h4>
-                        <small>ارائه درس</small>
+    <!-- ترم فعال -->
+    {% if stats.active_term %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>ترم فعال: {{ stats.active_term }}</h5>
                     </div>
-                    <div class="col-md-3 text-center">
-                        <h4 class="text-success">{{ stats.total_enrollments }}</h4>
-                        <small>ثبت‌نام</small>
-                    </div>
-                    <div class="col-md-3 text-center">
-                        <h4 class="text-danger">{{ stats.full_courses_count }}</h4>
-                        <small>درس تکمیل</small>
-                    </div>
-                    <div class="col-md-3 text-center">
-                        <h4 class="text-warning">{{ stats.low_enrollment_count }}</h4>
-                        <small>ثبت‌نام کم</small>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                <h4 class="text-primary">{{ stats.active_offerings }}</h4>
+                                <small>ارائه درس</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h4 class="text-success">{{ stats.total_enrollments }}</h4>
+                                <small>ثبت‌نام</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h4 class="text-danger">{{ stats.full_courses_count }}</h4>
+                                <small>درس تکمیل</small>
+                            </div>
+                            <div class="col-md-3 text-center">
+                                <h4 class="text-warning">{{ stats.low_enrollment_count }}</h4>
+                                <small>ثبت‌نام کم</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-{% endif %}
+    {% endif %}
 
-<!-- میانبرهای مدیریت -->
-<div class="row">
-    <div class="col-md-4 mb-3">
-        <a href="{% url 'admin_panel:manage_users' %}" class="text-decoration-none">
-            <div class="card h-100 border-primary">
-                <div class="card-body text-center">
-                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
-                    <h5>مدیریت کاربران</h5>
-                    <p class="text-muted">افزودن، ویرایش و مدیریت دانشجویان و اساتید</p>
+    <!-- میانبرهای مدیریت -->
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'admin_panel:manage_users' %}" class="text-decoration-none">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                        <h5>مدیریت کاربران</h5>
+                        <p class="text-muted">افزودن، ویرایش و مدیریت دانشجویان و اساتید</p>
+                    </div>
                 </div>
-            </div>
-        </a>
-    </div>
-    
-    <div class="col-md-4 mb-3">
-        <a href="{% url 'admin_panel:manage_courses' %}" class="text-decoration-none">
-            <div class="card h-100 border-success">
-                <div class="card-body text-center">
-                    <i class="fas fa-book-open fa-3x text-success mb-3"></i>
-                    <h5>مدیریت دروس</h5>
-                    <p class="text-muted">ایجاد و ویرایش دروس، پیش‌نیازها و هم‌نیازها</p>
-                </div>
-            </div>
-        </a>
-    </div>
-    
-    <div class="col-md-4 mb-3">
-        <a href="{% url 'admin_panel:manage_terms' %}" class="text-decoration-none">
-            <div class="card h-100 border-info">
-                <div class="card-body text-center">
-                    <i class="fas fa-calendar-alt fa-3x text-info mb-3"></i>
-                    <h5>مدیریت ترم‌ها</h5>
-                    <p class="text-muted">ایجاد ترم جدید و تنظیم بازه‌های زمانی</p>
-                </div>
-            </div>
-        </a>
-    </div>
-    
-    <div class="col-md-4 mb-3">
-        <a href="{% url 'admin_panel:manage_offerings' %}" class="text-decoration-none">
-            <div class="card h-100 border-warning">
-                <div class="card-body text-center">
-                    <i class="fas fa-tasks fa-3x text-warning mb-3"></i>
-                    <h5>مدیریت ارائه‌ها</h5>
-                    <p class="text-muted">اختصاص دروس به اساتید و تنظیم ظرفیت</p>
-                </div>
-            </div>
-        </a>
-    </div>
-    
-    <div class="col-md-4 mb-3">
-        <a href="{% url 'admin_panel:reports' %}" class="text-decoration-none">
-            <div class="card h-100 border-danger">
-                <div class="card-body text-center">
-                    <i class="fas fa-chart-line fa-3x text-danger mb-3"></i>
-                    <h5>گزارش‌ها</h5>
-                    <p class="text-muted">مشاهده گزارش‌های ثبت‌نام، نمرات و حضور و غیاب</p>
-                </div>
-            </div>
-        </a>
-    </div>
-    
-    <div class="col-md-4 mb-3">
-        <a href="{% url 'admin_panel:profile' %}" class="text-decoration-none">
-            <div class="card h-100 border-secondary">
-                <div class="card-body text-center">
-                    <i class="fas fa-user-cog fa-3x text-secondary mb-3"></i>
-                    <h5>پروفایل مدیر</h5>
-                    <p class="text-muted">تغییر رمز عبور و تنظیمات حساب کاربری</p>
-                </div>
-            </div>
-        </a>
-    </div>
-</div>
+            </a>
+        </div>
 
-<!-- هشدارها -->
-{% if stats.full_courses %}
-<div class="alert alert-warning mt-4">
-    <h6><i class="fas fa-exclamation-triangle me-2"></i>دروس با ظرفیت تکمیل:</h6>
-    <ul class="mb-0">
-        {% for course in stats.full_courses %}
-            <li>{{ course }}</li>
-        {% endfor %}
-    </ul>
-</div>
-{% endif %}
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'admin_panel:manage_courses' %}" class="text-decoration-none">
+                <div class="card h-100 border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-book-open fa-3x text-success mb-3"></i>
+                        <h5>مدیریت دروس</h5>
+                        <p class="text-muted">ایجاد و ویرایش دروس، پیش‌نیازها و هم‌نیازها</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'admin_panel:manage_terms' %}" class="text-decoration-none">
+                <div class="card h-100 border-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calendar-alt fa-3x text-info mb-3"></i>
+                        <h5>مدیریت ترم‌ها</h5>
+                        <p class="text-muted">ایجاد ترم جدید و تنظیم بازه‌های زمانی</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'admin_panel:manage_offerings' %}" class="text-decoration-none">
+                <div class="card h-100 border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tasks fa-3x text-warning mb-3"></i>
+                        <h5>مدیریت ارائه‌ها</h5>
+                        <p class="text-muted">اختصاص دروس به اساتید و تنظیم ظرفیت</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'admin_panel:reports' %}" class="text-decoration-none">
+                <div class="card h-100 border-danger">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-danger mb-3"></i>
+                        <h5>گزارش‌ها</h5>
+                        <p class="text-muted">مشاهده گزارش‌های ثبت‌نام، نمرات و حضور و غیاب</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'admin_panel:profile' %}" class="text-decoration-none">
+                <div class="card h-100 border-secondary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-cog fa-3x text-secondary mb-3"></i>
+                        <h5>پروفایل مدیر</h5>
+                        <p class="text-muted">تغییر رمز عبور و تنظیمات حساب کاربری</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- هشدارها -->
+    {% if stats.full_courses %}
+        <div class="alert alert-warning mt-4">
+            <h6><i class="fas fa-exclamation-triangle me-2"></i>دروس با ظرفیت تکمیل:</h6>
+            <ul class="mb-0">
+                {% for course in stats.full_courses %}
+                    <li>{{ course }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
 {% endblock %}

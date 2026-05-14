@@ -20,8 +20,17 @@ def is_admin(user):
 @login_required
 @user_passes_test(is_admin, login_url='admin_login')
 def dashboard(request):
-    """داشبورد مدیریت"""
+    import jdatetime
+
     stats = AdminService.get_system_statistics()
+
+    # تبدیل تاریخ‌های ترم فعال
+    if stats.get('active_term'):
+        term = stats['active_term']
+        term.reg_start_fa = jdatetime.datetime.fromgregorian(datetime=term.registration_start).strftime('%Y/%m/%d')
+        term.reg_end_fa = jdatetime.datetime.fromgregorian(datetime=term.registration_end).strftime('%Y/%m/%d')
+        term.term_start_fa = jdatetime.date.fromgregorian(date=term.term_start).strftime('%Y/%m/%d')
+        term.term_end_fa = jdatetime.date.fromgregorian(date=term.term_end).strftime('%Y/%m/%d')
 
     context = {
         'stats': stats,
@@ -35,15 +44,14 @@ def dashboard(request):
 @login_required
 @user_passes_test(is_admin, login_url='admin_login')
 def manage_users(request):
-    """مدیریت تمام کاربران"""
+    import jdatetime
+
     users = User.objects.all().select_related('student_profile', 'professor_profile')
 
-    # فیلتر بر اساس نوع کاربر
     user_type = request.GET.get('user_type', '')
     if user_type:
         users = users.filter(user_type=user_type)
 
-    # جستجو
     search = request.GET.get('search', '')
     if search:
         users = users.filter(
@@ -53,8 +61,17 @@ def manage_users(request):
             models.Q(username__icontains=search)
         )
 
+    # تبدیل تاریخ آخرین ورود
+    users_list = []
+    for u in users:
+        if u.last_login:
+            u.last_login_fa = jdatetime.datetime.fromgregorian(datetime=u.last_login).strftime('%Y/%m/%d %H:%M')
+        else:
+            u.last_login_fa = '-'
+        users_list.append(u)
+
     context = {
-        'users': users,
+        'users': users_list,
         'user_type': user_type,
         'search': search,
     }
@@ -253,8 +270,17 @@ def edit_course(request, course_code):
 @login_required
 @user_passes_test(is_admin, login_url='admin_login')
 def manage_terms(request):
-    """مدیریت ترم‌ها"""
+    import jdatetime
+
     terms = Term.objects.all().order_by('-year', '-semester')
+
+    # اضافه کردن تاریخ‌های شمسی
+    for term in terms:
+        term.reg_start_fa = jdatetime.datetime.fromgregorian(datetime=term.registration_start).strftime('%Y/%m/%d')
+        term.reg_end_fa = jdatetime.datetime.fromgregorian(datetime=term.registration_end).strftime('%Y/%m/%d')
+        term.add_drop_start_fa = jdatetime.datetime.fromgregorian(datetime=term.add_drop_start).strftime('%Y/%m/%d')
+        term.add_drop_end_fa = jdatetime.datetime.fromgregorian(datetime=term.add_drop_end).strftime('%Y/%m/%d')
+
     context = {'terms': terms}
     return render(request, 'admin_panel/manage_terms.html', context)
 
@@ -262,18 +288,44 @@ def manage_terms(request):
 @login_required
 @user_passes_test(is_admin, login_url='admin_login')
 def add_term(request):
-    """ایجاد ترم جدید"""
+    import jdatetime
+    from datetime import datetime as dt
+
     if request.method == 'POST':
         try:
+            def parse_datetime(date_str):
+                """تبدیل رشته شمسی به میلادی"""
+                if not date_str or not date_str.strip():
+                    return None
+                date_str = date_str.strip()
+                parts = date_str.split(' ')
+                date_part = parts[0]
+                time_part = parts[1] if len(parts) > 1 else '00:00'
+
+                y, m, d = map(int, date_part.split('-'))
+                h, minute = map(int, time_part.split(':'))
+
+                jalali_dt = jdatetime.datetime(y, m, d, h, minute)
+                return jalali_dt.togregorian()
+
+            def parse_date(date_str):
+                """تبدیل رشته تاریخ شمسی به میلادی"""
+                if not date_str or not date_str.strip():
+                    return None
+                date_str = date_str.strip()
+                y, m, d = map(int, date_str.split('-'))
+                jalali_d = jdatetime.date(y, m, d)
+                return jalali_d.togregorian()
+
             data = {
                 'year': int(request.POST.get('year')),
                 'semester': request.POST.get('semester'),
-                'registration_start': request.POST.get('registration_start'),
-                'registration_end': request.POST.get('registration_end'),
-                'add_drop_start': request.POST.get('add_drop_start'),
-                'add_drop_end': request.POST.get('add_drop_end'),
-                'term_start': request.POST.get('term_start'),
-                'term_end': request.POST.get('term_end'),
+                'registration_start': parse_datetime(request.POST.get('registration_start')),
+                'registration_end': parse_datetime(request.POST.get('registration_end')),
+                'add_drop_start': parse_datetime(request.POST.get('add_drop_start')),
+                'add_drop_end': parse_datetime(request.POST.get('add_drop_end')),
+                'term_start': parse_date(request.POST.get('term_start')),
+                'term_end': parse_date(request.POST.get('term_end')),
                 'max_units': int(request.POST.get('max_units', 20)),
                 'min_units': int(request.POST.get('min_units', 12)),
             }
@@ -285,7 +337,6 @@ def add_term(request):
             messages.error(request, f'❌ خطا: {str(e)}')
 
     return render(request, 'admin_panel/add_term.html')
-
 
 @login_required
 @user_passes_test(is_admin, login_url='admin_login')

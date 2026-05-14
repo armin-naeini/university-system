@@ -1,3 +1,4 @@
+import jdatetime
 from django.db import transaction, models
 from django.utils import timezone
 from django.core.exceptions import ValidationError
@@ -9,10 +10,9 @@ class EnrollmentService:
 
     @staticmethod
     @transaction.atomic
+    @staticmethod
+    @transaction.atomic
     def enroll_student(student, class_group_id):
-        """
-        ثبت‌نام دانشجو در یک کلاس با بررسی تمام قوانین
-        """
         class_group = ClassGroup.objects.select_related(
             'offering__course',
             'offering__term',
@@ -25,23 +25,21 @@ class EnrollmentService:
         term = offering.term
         course = offering.course
 
-        # ۱. بررسی فعال بودن ترم
         if not term.is_active:
             raise ValidationError('این ترم فعال نیست.')
 
-        # ۲. بررسی بازه انتخاب واحد
         now = timezone.now()
         if not (term.registration_start <= now <= term.registration_end):
+            reg_start_j = jdatetime.datetime.fromgregorian(datetime=term.registration_start)
+            reg_end_j = jdatetime.datetime.fromgregorian(datetime=term.registration_end)
             raise ValidationError(
-                f'بازه انتخاب واحد ({term.registration_start.strftime("%Y/%m/%d")} تا '
-                f'{term.registration_end.strftime("%Y/%m/%d")}) به پایان رسیده است.'
+                f'بازه انتخاب واحد ({reg_start_j.strftime("%Y/%m/%d")} تا '
+                f'{reg_end_j.strftime("%Y/%m/%d")}) به پایان رسیده است.'
             )
 
-        # ۳. بررسی ظرفیت کلاس
         if offering.enrollment_count >= offering.capacity:
             raise ValidationError('ظرفیت این کلاس تکمیل شده است.')
 
-        # ۴. بررسی پیش‌نیاز
         if course.prerequisite:
             passed = Enrollment.objects.filter(
                 student=student,
@@ -54,10 +52,8 @@ class EnrollmentService:
                     f'شما باید پیش‌نیاز "{course.prerequisite.title}" را با نمره قبولی گذرانده باشید.'
                 )
 
-        # ۵. بررسی هم‌نیازها
         corequisites = course.corequisites.all()
         for coreq in corequisites:
-            # یا قبلاً گذرانده یا در همین ترم ثبت‌نام فعال دارد
             passed = Enrollment.objects.filter(
                 student=student,
                 class_group__offering__course=coreq,
@@ -77,12 +73,10 @@ class EnrollmentService:
                     f'هم‌نیاز "{coreq.title}" باید هم‌زمان با این درس اخذ شود یا قبلاً گذرانده شده باشد.'
                 )
 
-        # ۶. بررسی رشته مجاز
         if course.allowed_majors.exists():
             if student.major not in course.allowed_majors.all():
                 raise ValidationError('این درس برای رشته شما مجاز نیست.')
 
-        # ۷. بررسی تداخل زمانی
         existing_enrollments = Enrollment.objects.filter(
             student=student,
             status='active',
@@ -100,7 +94,6 @@ class EnrollmentService:
                         f'{enr.class_group.end_time.strftime("%H:%M")})'
                     )
 
-        # ۸. بررسی سقف واحد
         current_credits = Enrollment.objects.filter(
             student=student,
             status='active',
@@ -115,7 +108,6 @@ class EnrollmentService:
                 f'که بیش از سقف مجاز {term.max_units} واحد است.'
             )
 
-        # ۹. بررسی ثبت‌نام تکراری
         if Enrollment.objects.filter(
                 student=student,
                 class_group__offering__course=course,
@@ -123,14 +115,12 @@ class EnrollmentService:
         ).exists():
             raise ValidationError('شما قبلاً این درس را انتخاب کرده‌اید.')
 
-        # ✅ ثبت‌نام نهایی
         enrollment = Enrollment.objects.create(
             student=student,
             class_group=class_group,
             status='active'
         )
 
-        # به‌روزرسانی تعداد ثبت‌نامی‌ها
         CourseOffering.objects.filter(pk=offering.pk).update(
             enrollment_count=models.F('enrollment_count') + 1
         )

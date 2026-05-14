@@ -18,7 +18,6 @@ def is_student(user):
 @login_required
 @user_passes_test(is_student, login_url='student_login')
 def dashboard(request):
-    """داشبورد دانشجو"""
     student = request.user.student_profile
     active_term = Term.objects.filter(is_active=True).first()
 
@@ -28,7 +27,6 @@ def dashboard(request):
     }
 
     if active_term:
-        # دریافت دروس ثبت‌نام شده در ترم جاری
         current_enrollments = Enrollment.objects.filter(
             student=student,
             class_group__offering__term=active_term,
@@ -38,12 +36,10 @@ def dashboard(request):
             'class_group__offering__professor'
         )
 
-        # محاسبه تعداد واحدها
         total_credits = current_enrollments.aggregate(
             total=models.Sum('class_group__offering__course__credits')
         )['total'] or 0
 
-        # بررسی وضعیت انتخاب واحد
         now = timezone.now()
         is_registration_open = (
                 active_term.registration_start <= now <= active_term.registration_end
@@ -52,6 +48,13 @@ def dashboard(request):
                 active_term.add_drop_start <= now <= active_term.add_drop_end
         )
 
+        # تاریخ‌های شمسی
+        import jdatetime
+        reg_start = jdatetime.datetime.fromgregorian(datetime=active_term.registration_start).strftime('%Y/%m/%d')
+        reg_end = jdatetime.datetime.fromgregorian(datetime=active_term.registration_end).strftime('%Y/%m/%d')
+        add_drop_start = jdatetime.datetime.fromgregorian(datetime=active_term.add_drop_start).strftime('%Y/%m/%d')
+        add_drop_end = jdatetime.datetime.fromgregorian(datetime=active_term.add_drop_end).strftime('%Y/%m/%d')
+
         context.update({
             'enrollments': current_enrollments,
             'total_credits': total_credits,
@@ -59,6 +62,10 @@ def dashboard(request):
             'min_units': active_term.min_units,
             'is_registration_open': is_registration_open,
             'is_add_drop_open': is_add_drop_open,
+            'reg_start': reg_start,
+            'reg_end': reg_end,
+            'add_drop_start': add_drop_start,
+            'add_drop_end': add_drop_end,
         })
 
     return render(request, 'student_panel/dashboard.html', context)

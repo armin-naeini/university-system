@@ -1,46 +1,111 @@
 {% extends 'base.html' %}
 
-{% block title %}پروفایل مدیر{% endblock %}
+{% block title %}مدیریت کاربران{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card mb-4">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0"><i class="fas fa-user-shield me-2"></i>پروفایل مدیر سیستم</h5>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4><i class="fas fa-users me-2"></i>مدیریت کاربران</h4>
+    <div>
+        <a href="{% url 'admin_panel:add_student' %}" class="btn btn-primary">
+            <i class="fas fa-user-plus me-2"></i>افزودن دانشجو
+        </a>
+        <a href="{% url 'admin_panel:add_professor' %}" class="btn btn-success">
+            <i class="fas fa-user-tie me-2"></i>افزودن استاد
+        </a>
+    </div>
+</div>
+
+<!-- فیلتر -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="جستجو (نام، کد ملی...)" value="{{ search }}">
             </div>
-            <div class="card-body text-center">
-                <i class="fas fa-user-cog fa-5x text-dark mb-3"></i>
-                <h4>{{ user.get_full_name }}</h4>
-                <p class="text-muted">{{ user.get_user_type_display }}</p>
-                
-                <table class="table table-bordered text-start mt-3">
-                    <tr><th>نام کاربری:</th><td>{{ user.username }}</td></tr>
-                    <tr><th>کد ملی:</th><td>{{ user.national_id }}</td></tr>
-                    <tr><th>ایمیل:</th><td>{{ user.email|default:'-' }}</td></tr>
-                    <tr><th>آخرین ورود:</th><td>{{ user.last_login|date:"Y/m/d H:i" }}</td></tr>
+            <div class="col-md-3">
+                <select name="user_type" class="form-select">
+                    <option value="">همه کاربران</option>
+                    <option value="student" {% if user_type == 'student' %}selected{% endif %}>دانشجو</option>
+                    <option value="professor" {% if user_type == 'professor' %}selected{% endif %}>استاد</option>
+                    <option value="admin" {% if user_type == 'admin' %}selected{% endif %}>مدیر</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-info w-100">
+                    <i class="fas fa-search me-2"></i>فیلتر
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a href="{% url 'admin_panel:manage_users' %}" class="btn btn-secondary w-100">
+                    حذف فیلتر
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- جدول -->
+<div class="card">
+    <div class="card-body">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>نام کاربری</th>
+                            <th>نام و نام خانوادگی</th>
+                            <th>کد ملی</th>
+                            <th>نوع کاربر</th>
+                            <th>فعال</th>
+                            <th>آخرین ورود</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.get_full_name|default:'-' }}</td>
+                            <td>{{ user.national_id }}</td>
+                            <td>
+                                <span class="badge {% if user.user_type == 'student' %}bg-primary{% elif user.user_type == 'professor' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ user.get_user_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge bg-success">فعال</span>
+                                {% else %}
+                                    <span class="badge bg-danger">غیرفعال</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <small>{{ user.last_login_fa|default:'-' }}</small>
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_panel:edit_user' user.pk %}" 
+                                   class="btn btn-warning btn-sm" title="ویرایش">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:reset_password' user.pk %}" 
+                                   class="btn btn-info btn-sm" title="تغییر رمز">
+                                    <i class="fas fa-key"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
                 </table>
             </div>
-        </div>
-        
-        <!-- تغییر رمز عبور -->
-        <div class="card">
-            <div class="card-header bg-info text-white">
-                <h6 class="mb-0"><i class="fas fa-key me-2"></i>تغییر رمز عبور</h6>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-user-slash fa-4x mb-3"></i>
+                <h5>هیچ کاربری یافت نشد</h5>
             </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="form-label">رمز عبور جدید</label>
-                        <input type="text" name="new_password" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-info w-100">
-                        <i class="fas fa-save me-2"></i>تغییر رمز عبور
-                    </button>
-                </form>
-            </div>
-        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

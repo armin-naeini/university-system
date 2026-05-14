@@ -41,16 +41,10 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <small>
-                                    {{ term.registration_start|date:"Y/m/d" }} 
-                                    تا {{ term.registration_end|date:"Y/m/d" }}
-                                </small>
+                                <small>{{ term.reg_start_fa }} تا {{ term.reg_end_fa }}</small>
                             </td>
                             <td>
-                                <small>
-                                    {{ term.add_drop_start|date:"Y/m/d" }} 
-                                    تا {{ term.add_drop_end|date:"Y/m/d" }}
-                                </small>
+                                <small>{{ term.add_drop_start_fa }} تا {{ term.add_drop_end_fa }}</small>
                             </td>
                             <td>{{ term.max_units }}</td>
                             <td>

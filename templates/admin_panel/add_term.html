@@ -12,15 +12,14 @@
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
-                    
+
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">سال تحصیلی <span class="text-danger">*</span></label>
-                            <input type="number" name="year" class="form-control" 
-                                   value="{% now 'Y' %}" required>
+                            <label class="form-label">سال تحصیلی</label>
+                            <input type="number" name="year" class="form-control" value="1403" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">نیم‌سال <span class="text-danger">*</span></label>
+                            <label class="form-label">نیم‌سال</label>
                             <select name="semester" class="form-select" required>
                                 <option value="1">نیم‌سال اول</option>
                                 <option value="2">نیم‌سال دوم</option>
@@ -28,49 +27,57 @@
                             </select>
                         </div>
                     </div>
-                    
+
                     <div class="alert alert-info">
-                        <strong>بازه انتخاب واحد:</strong>
+                        <strong>📅 بازه انتخاب واحد:</strong>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">شروع <span class="text-danger">*</span></label>
-                            <input type="datetime-local" name="registration_start" class="form-control" required>
+                            <label class="form-label">شروع</label>
+                            <input type="text" name="registration_start" class="form-control"
+                                   placeholder="1403-06-15 08:00" required>
+                            <small>فرمت: YYYY-MM-DD HH:MM</small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">پایان <span class="text-danger">*</span></label>
-                            <input type="datetime-local" name="registration_end" class="form-control" required>
+                            <label class="form-label">پایان</label>
+                            <input type="text" name="registration_end" class="form-control"
+                                   placeholder="1403-06-25 23:59" required>
+                            <small>فرمت: YYYY-MM-DD HH:MM</small>
                         </div>
                     </div>
-                    
+
                     <div class="alert alert-warning">
-                        <strong>بازه حذف و اضافه:</strong>
+                        <strong>📝 بازه حذف و اضافه:</strong>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">شروع <span class="text-danger">*</span></label>
-                            <input type="datetime-local" name="add_drop_start" class="form-control" required>
+                            <label class="form-label">شروع</label>
+                            <input type="text" name="add_drop_start" class="form-control"
+                                   placeholder="1403-07-01 08:00" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">پایان <span class="text-danger">*</span></label>
-                            <input type="datetime-local" name="add_drop_end" class="form-control" required>
+                            <label class="form-label">پایان</label>
+                            <input type="text" name="add_drop_end" class="form-control"
+                                   placeholder="1403-07-07 23:59" required>
                         </div>
                     </div>
-                    
+
                     <div class="alert alert-secondary">
-                        <strong>بازه ترم:</strong>
+                        <strong>📆 بازه ترم:</strong>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">شروع ترم <span class="text-danger">*</span></label>
-                            <input type="date" name="term_start" class="form-control" required>
+                            <label class="form-label">شروع ترم</label>
+                            <input type="text" name="term_start" class="form-control"
+                                   placeholder="1403-07-01" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">پایان ترم <span class="text-danger">*</span></label>
-                            <input type="date" name="term_end" class="form-control" required>
+                            <label class="form-label">پایان ترم</label>
+                            <input type="text" name="term_end" class="form-control"
+                                   placeholder="1403-10-30" required>
                         </div>
                     </div>
-                    
+
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">حداکثر واحد</label>
@@ -81,13 +88,13 @@
                             <input type="number" name="min_units" class="form-control" value="12">
                         </div>
                     </div>
-                    
+
                     <div class="text-center">
                         <button type="submit" class="btn btn-primary btn-lg">
                             <i class="fas fa-save me-2"></i>ایجاد ترم
                         </button>
                         <a href="{% url 'admin_panel:manage_terms' %}" class="btn btn-secondary btn-lg">
-                            <i class="fas fa-times me-2"></i>انصراف
+                            انصراف
                         </a>
                     </div>
                 </form>

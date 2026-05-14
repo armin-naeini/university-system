@@ -15,12 +15,12 @@
     </div>
 </div>
 
-<!-- فیلتر و جستجو -->
+<!-- فیلتر -->
 <div class="card mb-4">
     <div class="card-body">
         <form method="get" class="row g-3">
             <div class="col-md-4">
-                <input type="text" name="search" class="form-control" 
+                <input type="text" name="search" class="form-control"
                        placeholder="جستجو (نام، کد ملی...)" value="{{ search }}">
             </div>
             <div class="col-md-3">
@@ -38,14 +38,14 @@
             </div>
             <div class="col-md-3">
                 <a href="{% url 'admin_panel:manage_users' %}" class="btn btn-secondary w-100">
-                    <i class="fas fa-redo me-2"></i>حذف فیلتر
+                    حذف فیلتر
                 </a>
             </div>
         </form>
     </div>
 </div>
 
-<!-- جدول کاربران -->
+<!-- جدول -->
 <div class="card">
     <div class="card-body">
         {% if users %}
@@ -83,23 +83,17 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if user.last_login %}
-                                    {{ user.last_login|date:"Y/m/d H:i" }}
-                                {% else %}
-                                    <span class="text-muted">-</span>
-                                {% endif %}
+                                <small>{{ user.last_login_fa|default:'-' }}</small>
                             </td>
                             <td>
-                                <div class="btn-group btn-group-sm">
-                                    <a href="{% url 'admin_panel:edit_user' user.pk %}" 
-                                       class="btn btn-warning" title="ویرایش">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <a href="{% url 'admin_panel:reset_password' user.pk %}" 
-                                       class="btn btn-info" title="تغییر رمز">
-                                        <i class="fas fa-key"></i>
-                                    </a>
-                                </div>
+                                <a href="{% url 'admin_panel:edit_user' user.pk %}"
+                                   class="btn btn-warning btn-sm" title="ویرایش">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'admin_panel:reset_password' user.pk %}"
+                                   class="btn btn-info btn-sm" title="تغییر رمز">
+                                    <i class="fas fa-key"></i>
+                                </a>
                             </td>
                         </tr>
                         {% endfor %}

@@ -3,104 +3,105 @@
 {% block title %}داشبورد استاد{% endblock %}
 
 {% block content %}
-<div class="row">
-    <!-- اطلاعات استاد -->
-    <div class="col-md-4">
-        <div class="card mb-4">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0"><i class="fas fa-user-tie me-2"></i>اطلاعات استاد</h5>
-            </div>
-            <div class="card-body text-center">
-                <i class="fas fa-chalkboard-teacher fa-5x text-success mb-3"></i>
-                <h4>{{ professor.user.get_full_name }}</h4>
-                <hr>
-                <p><strong>کد استادی:</strong> {{ professor.professor_id }}</p>
-                <p><strong>گروه آموزشی:</strong> {{ professor.department.name }}</p>
-                <p><strong>مرتبه علمی:</strong> {{ professor.get_rank_display }}</p>
-            </div>
-        </div>
-        
-        <!-- آمار ترم جاری -->
-        {% if active_term %}
-        <div class="card mb-4">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>آمار ترم جاری</h5>
-            </div>
-            <div class="card-body">
-                <h6 class="text-center">{{ active_term }}</h6>
-                <hr>
-                <div class="d-flex justify-content-between mb-2">
-                    <span>تعداد دروس:</span>
-                    <span class="badge bg-primary fs-6">{{ offerings_count }}</span>
+    <div class="row">
+        <!-- اطلاعات استاد -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-tie me-2"></i>اطلاعات استاد</h5>
                 </div>
-                <div class="d-flex justify-content-between">
-                    <span>کل دانشجویان:</span>
-                    <span class="badge bg-success fs-6">{{ total_students }} نفر</span>
+                <div class="card-body text-center">
+                    <i class="fas fa-chalkboard-teacher fa-5x text-success mb-3"></i>
+                    <h4>{{ professor.user.get_full_name }}</h4>
+                    <hr>
+                    <p><strong>کد استادی:</strong> {{ professor.professor_id }}</p>
+                    <p><strong>گروه آموزشی:</strong> {{ professor.department.name }}</p>
+                    <p><strong>مرتبه علمی:</strong> {{ professor.get_rank_display }}</p>
                 </div>
             </div>
+
+            <!-- آمار ترم جاری -->
+            {% if active_term %}
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>آمار ترم جاری</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="text-center">{{ active_term }}</h6>
+                        <small class="text-muted d-block text-center">{{ term_start }} تا {{ term_end }}</small>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>تعداد دروس:</span>
+                            <span class="badge bg-primary fs-6">{{ offerings_count }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>کل دانشجویان:</span>
+                            <span class="badge bg-success fs-6">{{ total_students }} نفر</span>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
         </div>
-        {% endif %}
-    </div>
-    
-    <!-- دروس ارائه شده -->
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="fas fa-book me-2"></i>دروس ارائه‌شده</h5>
-            </div>
-            <div class="card-body">
-                {% if offerings %}
-                    <div class="row">
-                        {% for offering in offerings %}
-                        <div class="col-md-6 mb-4">
-                            <div class="card h-100 border-primary">
-                                <div class="card-header bg-primary bg-opacity-10">
-                                    <h6 class="mb-0">{{ offering.course.title }}</h6>
-                                    <small class="text-muted">{{ offering.course.course_code }}</small>
-                                </div>
-                                <div class="card-body">
-                                    <p class="mb-1">
-                                        <strong>👥 دانشجویان:</strong> 
-                                        {{ offering.enrollment_count }} / {{ offering.capacity }}
-                                    </p>
-                                    <p class="mb-1">
-                                        <strong>⭐ واحد:</strong> {{ offering.course.credits }}
-                                    </p>
-                                    <p class="mb-3">
-                                        <strong>📊 گروه‌ها:</strong> {{ offering.class_groups.count }}
-                                    </p>
-                                    
-                                    <div class="d-grid gap-2">
-                                        <a href="{% url 'professor_panel:class_roster' offering.pk %}" 
-                                           class="btn btn-outline-primary btn-sm">
-                                            <i class="fas fa-users me-1"></i>لیست دانشجویان
-                                        </a>
-                                        <a href="{% url 'professor_panel:submit_grades' offering.pk %}" 
-                                           class="btn btn-outline-warning btn-sm">
-                                            <i class="fas fa-pen me-1"></i>ثبت نمرات
-                                        </a>
-                                        <a href="{% url 'professor_panel:attendance' offering.pk %}" 
-                                           class="btn btn-outline-info btn-sm">
-                                            <i class="fas fa-clipboard-check me-1"></i>حضور و غیاب
-                                        </a>
-                                        <a href="{% url 'professor_panel:grade_report' offering.pk %}" 
-                                           class="btn btn-outline-success btn-sm">
-                                            <i class="fas fa-chart-line me-1"></i>گزارش نمرات
-                                        </a>
+
+        <!-- دروس ارائه شده -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-book me-2"></i>دروس ارائه‌شده</h5>
+                </div>
+                <div class="card-body">
+                    {% if offerings %}
+                        <div class="row">
+                            {% for offering in offerings %}
+                                <div class="col-md-6 mb-4">
+                                    <div class="card h-100 border-primary">
+                                        <div class="card-header bg-primary bg-opacity-10">
+                                            <h6 class="mb-0">{{ offering.course.title }}</h6>
+                                            <small class="text-muted">{{ offering.course.course_code }}</small>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="mb-1">
+                                                <strong>👥 دانشجویان:</strong>
+                                                {{ offering.enrollment_count }} / {{ offering.capacity }}
+                                            </p>
+                                            <p class="mb-1">
+                                                <strong>⭐ واحد:</strong> {{ offering.course.credits }}
+                                            </p>
+                                            <p class="mb-3">
+                                                <strong>📊 گروه‌ها:</strong> {{ offering.class_groups.count }}
+                                            </p>
+
+                                            <div class="d-grid gap-2">
+                                                <a href="{% url 'professor_panel:class_roster' offering.pk %}"
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-users me-1"></i>لیست دانشجویان
+                                                </a>
+                                                <a href="{% url 'professor_panel:submit_grades' offering.pk %}"
+                                                   class="btn btn-outline-warning btn-sm">
+                                                    <i class="fas fa-pen me-1"></i>ثبت نمرات
+                                                </a>
+                                                <a href="{% url 'professor_panel:attendance' offering.pk %}"
+                                                   class="btn btn-outline-info btn-sm">
+                                                    <i class="fas fa-clipboard-check me-1"></i>حضور و غیاب
+                                                </a>
+                                                <a href="{% url 'professor_panel:grade_report' offering.pk %}"
+                                                   class="btn btn-outline-success btn-sm">
+                                                    <i class="fas fa-chart-line me-1"></i>گزارش نمرات
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            {% endfor %}
                         </div>
-                        {% endfor %}
-                    </div>
-                {% else %}
-                    <div class="text-center py-5 text-muted">
-                        <i class="fas fa-book-open fa-4x mb-3"></i>
-                        <h5>درسی برای این ترم به شما اختصاص داده نشده است</h5>
-                    </div>
-                {% endif %}
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-book-open fa-4x mb-3"></i>
+                            <h5>درسی برای این ترم به شما اختصاص داده نشده است</h5>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
-</div>
 {% endblock %}

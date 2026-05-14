@@ -17,7 +17,8 @@ def is_professor(user):
 @login_required
 @user_passes_test(is_professor, login_url='professor_login')
 def dashboard(request):
-    """داشبورد استاد"""
+    import jdatetime
+
     professor = request.user.professor_profile
     active_term = Term.objects.filter(is_active=True).first()
 
@@ -27,24 +28,27 @@ def dashboard(request):
     }
 
     if active_term:
-        # دریافت دروس ارائه‌شده در ترم جاری
         offerings = ProfessorService.get_professor_offerings(professor, active_term)
 
-        # آمار کلی
         total_students = Enrollment.objects.filter(
             class_group__offering__professor=professor,
             class_group__offering__term=active_term,
             status='active'
         ).count()
 
+        # تاریخ‌های شمسی
+        term_start = jdatetime.date.fromgregorian(date=active_term.term_start).strftime('%Y/%m/%d')
+        term_end = jdatetime.date.fromgregorian(date=active_term.term_end).strftime('%Y/%m/%d')
+
         context.update({
             'offerings': offerings,
             'total_students': total_students,
             'offerings_count': offerings.count(),
+            'term_start': term_start,
+            'term_end': term_end,
         })
 
     return render(request, 'professor_panel/dashboard.html', context)
-
 
 @login_required
 @user_passes_test(is_professor, login_url='professor_login')
@@ -137,7 +141,8 @@ def submit_grades(request, offering_id):
 @login_required
 @user_passes_test(is_professor, login_url='professor_login')
 def attendance(request, offering_id):
-    """ثبت حضور و غیاب"""
+    import jdatetime
+
     professor = request.user.professor_profile
     offering = get_object_or_404(
         CourseOffering,
@@ -146,16 +151,17 @@ def attendance(request, offering_id):
     )
 
     if request.method == 'POST':
-        date_str = request.POST.get('date')
+        date_str = request.POST.get('date', '').strip()
         if not date_str:
-            messages.error(request, 'لطفاً تاریخ را انتخاب کنید.')
+            messages.error(request, 'لطفاً تاریخ را وارد کنید.')
             return redirect('professor_panel:attendance', offering_id=offering_id)
 
         try:
-            from datetime import datetime
-            date = datetime.strptime(date_str, '%Y-%m-%d').date()
-        except ValueError:
-            messages.error(request, 'فرمت تاریخ نامعتبر است.')
+            # تبدیل تاریخ شمسی به میلادی
+            y, m, d = map(int, date_str.split('-'))
+            gregorian_date = jdatetime.date(y, m, d).togregorian()
+        except Exception as e:
+            messages.error(request, f'فرمت تاریخ نامعتبر است. از فرمت YYYY-MM-DD استفاده کنید. خطا: {e}')
             return redirect('professor_panel:attendance', offering_id=offering_id)
 
         attendance_dict = {}
@@ -164,60 +170,48 @@ def attendance(request, offering_id):
                 status='active'
         ):
             status_key = f'attendance_{enrollment.pk}'
-            if status_key in request.POST:
-                attendance_dict[enrollment.pk] = request.POST[status_key]
-            else:
-                attendance_dict[enrollment.pk] = 'present'  # پیش‌فرض: حاضر
+            attendance_dict[enrollment.pk] = request.POST.get(status_key, 'present')
 
-        updated = ProfessorService.submit_attendance(offering, date, attendance_dict)
-        messages.success(
-            request,
-            f'✅ حضور و غیاب {updated} دانشجو برای تاریخ {date_str} ثبت شد.'
-        )
-
+        updated = ProfessorService.submit_attendance(offering, gregorian_date, attendance_dict)
+        messages.success(request, f'✅ حضور و غیاب {updated} دانشجو برای تاریخ {date_str} ثبت شد.')
         return redirect('professor_panel:attendance', offering_id=offering_id)
 
-    # GET: نمایش فرم حضور و غیاب
+    # GET
     enrollments = Enrollment.objects.filter(
         class_group__offering=offering,
         status='active'
-    ).select_related(
-        'student__user',
-        'class_group'
-    ).order_by('class_group__section_number', 'student__student_id')
+    ).select_related('student__user', 'class_group').order_by('student__student_id')
 
-    # دریافت آخرین تاریخ‌های ثبت شده
+    # تاریخ‌های ثبت شده
     attendance_dates = Attendance.objects.filter(
         enrollment__class_group__offering=offering
     ).values_list('date', flat=True).distinct().order_by('-date')[:10]
 
-    # دریافت حضور و غیاب آخرین جلسه
-    last_date = attendance_dates.first()
-    last_attendance = {}
-    if last_date:
-        attendances = Attendance.objects.filter(
-            enrollment__class_group__offering=offering,
-            date=last_date
-        )
-        for att in attendances:
-            last_attendance[att.enrollment_id] = att.status
+    attendance_dates_fa = []
+    for d in attendance_dates:
+        try:
+            shamsi = jdatetime.date.fromgregorian(date=d).strftime('%Y-%m-%d')
+            attendance_dates_fa.append(shamsi)
+        except:
+            pass
+
+    # تاریخ امروز شمسی
+    today_shamsi = jdatetime.date.fromgregorian(date=timezone.now().date()).strftime('%Y-%m-%d')
 
     context = {
         'offering': offering,
         'enrollments': enrollments,
-        'attendance_dates': attendance_dates,
-        'last_date': last_date,
-        'last_attendance': last_attendance,
-        'today': timezone.now().date(),
+        'attendance_dates': attendance_dates_fa,
+        'today': today_shamsi,
     }
 
     return render(request, 'professor_panel/attendance.html', context)
 
-
 @login_required
 @user_passes_test(is_professor, login_url='professor_login')
 def attendance_report(request, offering_id):
-    """گزارش کامل حضور و غیاب"""
+    import jdatetime
+
     professor = request.user.professor_profile
     offering = get_object_or_404(
         CourseOffering,
@@ -225,15 +219,20 @@ def attendance_report(request, offering_id):
         professor=professor
     )
 
-    # گزارش حضور و غیاب
     report = ProfessorService.get_attendance_report(offering)
 
-    # تاریخ‌های جلسات
     attendance_dates = Attendance.objects.filter(
         enrollment__class_group__offering=offering
     ).values_list('date', flat=True).distinct().order_by('date')
 
-    # جدول کامل حضور و غیاب
+    attendance_dates_fa = []
+    for d in attendance_dates:
+        try:
+            shamsi = jdatetime.date.fromgregorian(date=d).strftime('%m/%d')
+            attendance_dates_fa.append(shamsi)
+        except:
+            attendance_dates_fa.append(str(d))
+
     attendance_table = []
     for enrollment in Enrollment.objects.filter(
             class_group__offering=offering,
@@ -257,7 +256,7 @@ def attendance_report(request, offering_id):
     context = {
         'offering': offering,
         'report': report,
-        'attendance_dates': attendance_dates,
+        'attendance_dates': attendance_dates_fa,
         'attendance_table': attendance_table,
     }
 
